@@ -242,7 +242,7 @@
             <div class="mb-8 mx-4">
               <div class="border rounded-lg overflow-hidden">
                 <table class="min-w-full divide-y divide-gray-200">
-                  <thead class="bg-neutral-700">
+                  <thead class="bg-[#3498DB]">
                     <tr>
                       <th
                         class="px-6 py-3 text-start text-xs font-medium text-gray-100 uppercase"
@@ -762,10 +762,11 @@ import Pdfview from "../components/pdfview.vue";
 pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorker;
 import { useRouter } from "vue-router";
 
-import logoImage from "../assets/Capture_d_écran_2025-03-04_234513-removebg-preview.png";
+import logoImage from "../assets/Capture_d_écran_2025-04-02_000256-removebg-preview.png";
 
 import { PDFDocument, rgb, scale, StandardFonts } from "pdf-lib";
 import { saveAs } from "file-saver";
+import instance from "../util/axios";
 
 export default {
   name: "DemandeSignature",
@@ -916,7 +917,18 @@ export default {
         this.fileName = file.name;
         reader.onload = async (e) => {
           this.base64pdf = e.target.result.split(",")[1];
+         await instance.post("/api/Transaction/pdfs",{
+          fileName:this.fileName,
+          fileExtension:"pdf",
+          fileBase64: this.base64pdf,
+          withQRSecure: false,
+    qrPositionX: 0,
+    qrPositionY: 0,
+    qrPage: 0
 
+         }).then((Response)=>{
+          console.log(Response);
+         });
           console.log(this.base64pdf);
         };
 

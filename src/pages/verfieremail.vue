@@ -15,7 +15,9 @@
 </template>
 
 <script>
-import axios from "../util/axios.js";
+//import axios from "../util/axios.js";
+import instance from "../util/axios.js";
+import axios from "axios";
 
 export default {
   data() {
@@ -45,7 +47,7 @@ export default {
 const encodedToken = encodeURIComponent(token);
 
         const response = await axios.get(
-          `/Authen/ConfirmEmail?email=${encodedEmail}&token=${encodedToken}`
+          `https://localhost:7059/api/Authen/ConfirmEmail?email=${encodedEmail}&token=${encodedToken}`
         );
 
         if (response.status === 200 ) {

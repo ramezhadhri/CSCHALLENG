@@ -2,8 +2,9 @@
   <div class=" h-full grid grid-cols-12  ">
     <div class="col-span-6 flex flex-col   ">
       <div class="flex justify-center">
-        <router-link to="/" class="text-7xl  font-bold text-gray-600 text-center mb-4">
-          Elise<span class="text-yellow-500">SIGN</span>
+        <router-link to="/" class="text-7xl  font-bold text-[#3498DB] text-center mb-4">
+          Neo<span class="text-[#2ECC71]">Sign</span>
+          
         </router-link>
       </div>
       <div class="flex my-4 justify-center">
@@ -97,7 +98,7 @@
           </div>
 
           <div class="col-span-2 flex justify-center">
-            <button type="submit" class="py-2 px-6 bg-yellow-500 text-white text-lg font-bold rounded-lg w-1/2 mt-2">
+            <button type="submit" class="py-2 px-6 bg-[#3498DB] text-white text-lg font-bold rounded-lg w-1/2 mt-2">
               S'inscrire
             </button>
           </div>
@@ -150,7 +151,7 @@
             </div>
 
           <div class="col-span-2 flex justify-center">
-            <button type="submit"  class="py-2 px-6 bg-yellow-500 text-white text-lg font-bold rounded-lg w-1/2 mt-2">
+            <button type="submit"  class="py-2 px-6 bg-[#3498DB] text-white text-lg font-bold rounded-lg w-1/2 mt-2">
               Finaliser l'inscription
             </button>
           </div>
@@ -197,6 +198,7 @@ export default {
         email: '',
         sexe: '',
       }
+      
     };
   },
   computed: {
@@ -238,13 +240,13 @@ export default {
       
       
 
-   await axios.post("/Authen/Registre", {
-    prenom: this.form.prenom,
-    nom: this.form.nom,
+   await axios.post("/api/Authen/Registre", {
+    lastName: this.form.prenom,
+    firstName: this.form.nom,
     email: this.form.email,
     numeroTel: this.form.telephone,
     password: this.password,
-    sexe: this.form.sexe,
+    sex: this.form.sexe,
     dateOfbirth: this.form.dateNaissance
 })
 .then((response) => {
@@ -258,7 +260,8 @@ export default {
     
 });
 
-      
+
+
       
       //this.$router.push("/login");
     },

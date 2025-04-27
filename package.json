@@ -9,6 +9,10 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@fortawesome/fontawesome-svg-core": "^6.7.2",
+    "@fortawesome/free-solid-svg-icons": "^6.7.2",
+    "@fortawesome/vue-fontawesome": "^3.0.8",
+    "@headlessui/vue": "^1.7.23",
     "@heroicons/vue": "^2.2.0",
     "axios": "^1.8.4",
     "file-saver": "^2.0.5",
@@ -16,6 +20,7 @@
     "pdf-dist": "^1.0.0",
     "pdf-lib": "^1.17.1",
     "pdfjs-dist": "^4.10.38",
+    "pdfkit": "^0.16.0",
     "vue": "^3.5.13",
     "vue-router": "^4.5.0"
   },

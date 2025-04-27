@@ -1,9 +1,11 @@
 <template>
     <div class="">
-      <router-link  to="/home" class=" border border-black px-2 rounded-xl text-black flex absolute top-20 left-46"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
-    <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 15.75 3 12m0 0 3.75-3.75M3 12h18" />
-  </svg>
-      page précedente </router-link>
+      <router-link  to="/home" class="   text-gray-600  border p-2 rounded-full flex absolute top-20 left-46">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-8">
+  <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
+</svg>
+
+       </router-link>
       <div class="mx-auto flex items-center justify-center my-2 ">
         <button
           @click="prevPage"

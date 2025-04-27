@@ -1,5 +1,8 @@
 <template>
   <div class="flex flex-col items-center justify-center">
+    <div class="mx-4">
+        <h1 class="text-center text-2xl font-extrabold">Changer Mot de passe</h1>
+      </div>
     <div class="grid grid-cols-1 gap-6 max-w-2xl w-full p-4">
 
       <div class="flex flex-col">
@@ -53,7 +56,7 @@
         </div>
       </div>
     </div>
-    <button class="py-4 px-8 bg-yellow-500 text-black my-8">Modifier mot de passe</button>
+    <button class="py-4 px-8 bg-[#3498DB] text-gray-100 font-bold my-8">Modifier mot de passe</button>
   </div>
 </template>
 

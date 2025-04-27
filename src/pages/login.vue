@@ -2,8 +2,9 @@
   <div class="h-full grid grid-cols-12">
     <div class="col-span-6 flex flex-col ">
       <div class="flex justify-center">
-        <router-link to="/" class="text-7xl  font-bold text-gray-600 text-center mb-4">
-          Elise<span class="text-yellow-500">SIGN</span>
+        <router-link to="/" class="text-7xl  font-bold text-[#3498DB] text-center mb-4">
+          Neo<span class="text-[#2ECC71]">Sign</span>
+          
         </router-link>
       </div>
       <div class="flex my-4 justify-center">
@@ -46,7 +47,7 @@
           />
           <router-link to="/forgot-password" class="text-blue-500 text-md mt-1 text-center mt-4">Mot de passe oublié ?</router-link>
 
-          <button @click="login" type="submit" class="py-2 px-6 bg-yellow-500 text-white text-lg font-bold rounded-lg text-center  mx-auto w-1/2 my-4">
+          <button @click="login" type="submit" class="py-2 px-6 bg-[#3498DB] text-white text-lg font-bold rounded-lg text-center  mx-auto w-1/2 my-4">
       Se connecter
     </button>
         </form>
@@ -76,7 +77,7 @@ export default {
     async login(event) {
       event.preventDefault();
       try {
-        const response = await axios.post("/Authen/login", {
+        const response = await axios.post("/api/Authen/login", {
           email: this.form.email,
           password: this.form.password,
         });
@@ -88,7 +89,7 @@ export default {
         
         console.log("token:"+token);
         
-        // localStorage.removeItem("authToken");
+       // localStorage.removeItem("authToken");
         this.$router.push("/home");
        }else {
           console.error("Login failed. No token received.");

@@ -4,7 +4,7 @@
       <div class="px-8 w-full flex items-center justify-between">
         <RouterLink to="/home" class="flex items-center mx-2">
           <h1 class="text-4xl font-bold text-[#3498DB]">
-            SIG<span class="text-[#2ECC71]">New</span>
+            Neo<span class="text-[#2ECC71]">Sign</span>
           </h1>
         </RouterLink>
 
@@ -73,6 +73,7 @@
                         Déconnexion
                       </button>
                     </div>
+                    <!-- <NavModal/> -->
                   </div>
                 </div>
               </li>
@@ -87,7 +88,7 @@
 <script>
 import { RouterLink } from "vue-router";
 import { jwtDecode } from "jwt-decode";
-
+//import NavModal from "./NavModal.vue";
 
 export default {
   name: "Navigation",
@@ -100,7 +101,7 @@ export default {
       isDropdownOpen: false,
       notifications: ["Hadhri Ramez a vous envoyé un document pour le signer", "Hadhri Jasser a vous envoyé un document pour le signer"],
       userinfo: null,
-      token: null
+     token: null
     };
   },
   computed: {
@@ -153,7 +154,7 @@ export default {
       localStorage.removeItem("authToken");
       
       window.location.reload(); 
-      // this.$router.push("/");
+      //this.$router.push("/");
     },
     signepage() {
       this.isDropdownOpen = false;

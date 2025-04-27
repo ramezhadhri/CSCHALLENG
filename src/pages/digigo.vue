@@ -3,10 +3,10 @@
     <div class="flex flex-col justify-center ">
       
       <div class="flex flex-col justify-center">
-        <h1 class="text-center text-2xl font-bold">Certificat DIGIGO</h1>
-        <!-- <p class="text-center text-gray-700 my-4">
-          ajouter votre email digigo pour 
-        </p> -->
+        <h1 class="text-center text-2xl font-extrabold">Certificat DIGIGO</h1>
+        <p class="text-center text-gray-700 my-4">
+          Veuillez ajouter votre adresse email DigiGo afin de lier votre compte NeoSign à votre compte DigiGo
+        </p>
         <img :src="DigigoLOGO" alt="DiGIGO" class="w-48 mx-auto mt-8" />
       </div>
    
@@ -23,7 +23,7 @@
       </div>
     
      
-      <button class="py-2 bg-yellow-500 mx-auto w-1/3 my-8">Confirmer</button>
+      <button class="py-2 bg-[#3498DB] text-gray-100 mx-auto w-1/3 my-8">Confirmer</button>
     </div>
   </div>
 </template>

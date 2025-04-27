@@ -177,7 +177,7 @@
           Ajouter Cette Signature
         </button>
 
-        <!-- <p>x:{{ mouseX }} y:{{ mouseY }}</p> -->
+        <p>x:{{ mouseX }} y:{{ mouseY }}</p>
       </div>
     </div>
   </div>
@@ -310,8 +310,10 @@ export default {
       const scaleY = this.canvas.height / canvasRect.height;
 
       const x = (relativeX * scaleX).toFixed(2);
-      const y = (this.canvas.height - relativeY * scaleY - 70).toFixed(2);
-
+      const y = (this.canvas.height - relativeY * scaleY - 80).toFixed(2);
+      var xi=x/0.75;
+      var yi=y/0.75;
+      console.log(`📍 Signature position on page ${this.currentpage} => x: ${xi}, y: ${yi}`);
       if (
         x <= this.canvas.width - 125 &&
         x > -5 &&

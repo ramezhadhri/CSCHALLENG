@@ -1,6 +1,6 @@
 <template>
   <div>
-    <h1 class="text-center text-3xl font-bold my-16">Mes Informations:</h1>
+    <h1 class="text-center text-2xl font-extrabold mb-16">Mes informations personnelles</h1>
     <div class="grid grid-cols-12 gap-24 px-16">
       <div class="col-span-6 flex flex-col justify-start">
         <h1 class="font-bold my-2 text-lg">Prénom:</h1>
@@ -56,7 +56,7 @@
     <div class="flex justify-center">
       <button
         type="button"
-        class="py-4 px-16 bg-yellow-600 my-8 text-xl rounded-xl font-bold"
+        class="py-2 px-16 bg-[#3498DB] my-8 text-xl rounded font-bold text-gray-100"
         @click="toggleEdit"
       >
         {{ isEditing ? "Enregistrer" : "Modifier" }}
@@ -67,7 +67,7 @@
 
 <script>
 import { jwtDecode } from 'jwt-decode';
-import axios from "../util/axios"
+//import axios from "../util/axios"
 export default {
   name: "Information",
   data() {
@@ -75,46 +75,46 @@ export default {
       isEditing: false,
       isDisabled: true,
       isReadonly: true,
-      prenom: "", 
-      nom: "",
-      email: "",
-      telephone: "",
+      prenom: "Ramez", 
+      nom: "hadhri",
+      email: "hadhriramez0@gmail.com",
+      telephone: "52244300",
       userinfo: null,
     };
   },
-  mounted() {
-    this.myinfo();
-  },
+  //mounted() {
+  //  this.myinfo();
+ // },
   methods: {
     toggleEdit() {
       this.isEditing = !this.isEditing;
       this.isDisabled = !this.isDisabled;
       this.isReadonly = !this.isReadonly;
     },
-    myinfo() {
-      const token = localStorage.getItem("authToken");
-      if (token) {
-        try {
+    // myinfo() {
+    //   const token = localStorage.getItem("authToken");
+    //   if (token) {
+    //     try {
    
-          console.log("token info:" + token);
-          this.userinfo = jwtDecode(token);
-          console.log("userinfo:" + this.userinfo);
+    //       console.log("token info:" + token);
+    //       this.userinfo = jwtDecode(token);
+    //       console.log("userinfo:" + this.userinfo);
 
           
-          this.email = this.userinfo.email || "hadhriramez0@gmail.com"; 
-          this.prenom = this.userinfo.prenom || "ramez";
-          this.nom = this.userinfo.nom || "hadhri";
-          this.telephone = this.userinfo.phone || "52244300";
-        } catch (error) {
-          console.error("Invalid token:", error);
-          localStorage.removeItem("authToken");
-          this.$router.push("/");
-        }
-      } else {
-        console.log("No token found");
-         this.$router.push("/");
-      }
-    },
+    //       this.email = this.userinfo.email || "hadhriramez0@gmail.com"; 
+    //       this.prenom = this.userinfo.prenom || "ramez";
+    //       this.nom = this.userinfo.nom || "hadhri";
+    //       this.telephone = this.userinfo.phone || "52244300";
+    //     } catch (error) {
+    //       console.error("Invalid token:", error);
+    //       localStorage.removeItem("authToken");
+    //       this.$router.push("/");
+    //     }
+    //   } else {
+    //     console.log("No token found");
+    //      this.$router.push("/");
+    //   }
+    // },
   },
 };
 </script>

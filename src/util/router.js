@@ -17,6 +17,7 @@ import Contactus from "../pages/contactus.vue";
 import Forgotpassword from "../pages/forgotpassword.vue";
 import Verfieremail from "../pages/verfieremail.vue";
 import SignerExistant from "../pages/signerExistant.vue";
+import Doctraité from "../components/doctraité.vue";
 
 const routes = [
    
@@ -27,7 +28,7 @@ const routes = [
           {
             path: "/home",
             component: HomePage, 
-            meta: { requiresAuth: true }
+          meta: { requiresAuth: true }
           },{
             path: "/demande_signature",
             component:DemandeSignature ,
@@ -35,7 +36,7 @@ const routes = [
           },{
             path: "/info",
             component:Informations ,
-            meta: { requiresAuth: true }
+           meta: { requiresAuth: true }
           },{
             path: "/password",
             component:Password ,
@@ -44,11 +45,11 @@ const routes = [
           },{
             path: "/signature",
             component:Signature ,
-            meta: { requiresAuth: true }
+           meta: { requiresAuth: true }
           },{
             path: "/certifdigigo",
             component:Digigo ,
-            meta: { requiresAuth: true }
+           meta: { requiresAuth: true }
           },{
             path: "/signer",
             component:Signer ,
@@ -62,8 +63,13 @@ const routes = [
             path: '/document/:id',
             component: Document,
             props: true ,
-            meta: { requiresAuth: true }
+           meta: { requiresAuth: true }
          },{
+          path: '/doctraité/:id',
+          component: Doctraité,
+          props: true ,
+          meta: { requiresAuth: true }
+       },{
           path: '/contactus',
           component: Contactus,
           props: true ,
