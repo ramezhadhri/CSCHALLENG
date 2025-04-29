@@ -157,7 +157,7 @@ export default {
   mounted(){
    
     
-this.getsignatures();
+ this.getsignatures();
   },
   methods: {
    
@@ -222,24 +222,22 @@ this.getsignatures();
     reader.onload = () => {
       if (this.signatureData.length < 3) {
         try {
-          const token = localStorage.getItem("authToken");
-          console.log(token);
+          const base64String = reader.result.split(',')[1]; 
+         
+          
+          const extension = file.name.split('.').pop(); 
 
           instance.post(
-            "Signature/AddSignature",
+            "/api/Signature/AddSignature",
             {
-              
-  signatureId: 0,
-  signatureData: "string",
-  signatureType: "string",
-  userId: "string"
-
+              sigBase64: base64String,
+              signatureType: "Simple NeoSign",
+              sigExtension: extension
             }
           )
           .then((res) => {
             console.log("Signature added");
-            // Optionally push to signatureData if you want to store it locally too
-            // this.signatureData.push(reader.result);
+            
           })
           .catch((error) => {
             console.log("Error adding signature:", error);
@@ -258,6 +256,7 @@ this.getsignatures();
     reader.readAsDataURL(file);
   }
 },
+
 
     handlefile(event) {
       const file = event.target.files[0];

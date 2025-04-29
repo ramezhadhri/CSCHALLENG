@@ -3,19 +3,19 @@ import axios from "axios";
 
 const instance = axios.create({
   baseURL: "https://localhost:7059",
+ 
+  
 });
-
-instance.interceptors.request.use(
-  (config) => {
-    const token = localStorage.getItem("authToken");
-    console.log("Token from localStorage:", token);
-    if (token) {
-      
-      config.headers.Authorization = `Bearer ${token}`;
-    }
-    return config;
-  },
-  (error) => Promise.reject(error)
-);
+instance.interceptors.request.use((config) => {
+  const token = localStorage.getItem("authToken");
+  console.log("Token from localStorage:", token);
+  
+  if (token) {
+    console.log("Adding Authorization header");
+    config.headers.Authorization = `Bearer ${token}`;
+    console.log("Final headers:", config.headers);
+  }
+  return config;
+});
 
 export default instance;
