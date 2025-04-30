@@ -1,296 +1,177 @@
 <template>
-  <div class=" h-full grid grid-cols-12  ">
-    <div class="col-span-6 flex flex-col   ">
-      <div class="flex justify-center">
-        <router-link to="/" class="text-7xl  font-bold text-[#3498DB] text-center mb-4">
-          Neo<span class="text-[#2ECC71]">Sign</span>
-          
-        </router-link>
-      </div>
-      <div class="flex my-4 justify-center">
-        <router-link to="/login"
-          class="py-2 px-4 rounded-full w-1/3 text-center border border-black border-2 mx-4 text-xl font-bold text-gray-600"
-        >
-          J'ai un compte
-        </router-link>
-        <button
-          class="py-2 px-4 rounded-full w-1/3 mx-4 text-xl  text-center font-bold bg-gray-600 text-white"
-          @click="showPasswordForm = true"
-        >
-          créer un compte
-        </button>
-      </div>
-      <div class="  flex flex-col justify-center" v-if="!showPasswordForm">
-        <h1 class="text-3xl font-bold text-center  text-gray-600 ">Inscription</h1>
-        <form class="grid grid-cols-2 gap-8 px-8 w-full  py-4" @submit.prevent="onSubmit">
-          <div>
-            <label for="nom" class="text-lg font-bold my-2 text-gray-600">Nom:</label>
-            <input
-              type="text"
-              id="nom"
-              class="py-2 px-4 block w-full border border-gray-200 rounded-lg text-lg focus:border-blue-500 focus:ring-blue-500"
-              placeholder="Nom"
-              v-model="form.nom"
-              required
-            />
-          </div>
+  <!-- Full screen container with a subtle background, centering the card -->
+  <div class="min-h-screen bg-gradient-to-br from-gray-50 via-white to-gray-100 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
 
-          <div>
-            <label for="prenom" class="text-lg font-bold my-2 text-gray-600">Prénom:</label>
-            <input
-              type="text"
-              id="prenom"
-              class="py-2 px-4 block w-full border border-gray-200 rounded-lg text-lg focus:border-blue-500 focus:ring-blue-500"
-              placeholder="Prénom"
-              v-model="form.prenom"
-              required
-            />
-          </div>
+    <!-- The Card: Contains all content, centered, with max-width -->
+    <div class="max-w-md w-full bg-white p-8 sm:p-10 lg:p-12 rounded-xl shadow-lg space-y-8 border border-gray-200">
 
+      <!-- Logo -->
+      <div>
+         <router-link to="/" class="flex justify-center">
+             <!-- Adjusted logo size for card layout -->
+            <span class="text-4xl sm:text-5xl font-bold text-[#3498DB]">
+                Neo<span class="text-[#2ECC71]">Sign</span>
+            </span>
+         </router-link>
+      </div>
+
+      <!-- Title and Subtitle -->
+      <div class="text-center">
+        <h2 class="mt-6 text-2xl sm:text-3xl font-extrabold text-gray-900">
+          Créez votre compte
+        </h2>
+        <p class="mt-2 text-sm text-gray-600">
+          Entrez votre e-mail pour commencer. Nous vous guiderons ensuite.
+        </p>
+      </div>
+
+       <!-- Display Success/Error Messages -->
+       <div v-if="message" :class="['p-3 rounded-md text-center text-sm font-medium shadow-sm', messageType === 'success' ? 'bg-green-50 border border-green-200 text-green-800' : 'bg-red-50 border border-red-200 text-red-800']">
+         {{ message }}
+       </div>
+
+      <!-- Email Input Form -->
+      <form class="mt-8 space-y-6" @submit.prevent="createUserAccount" novalidate>
+         <!-- Using hidden input for CSRF/honeypot if needed, otherwise remove -->
+         <!-- <input type="hidden" name="remember" value="true"> -->
+        <div class="rounded-md shadow-sm -space-y-px">
+           <!-- -space-y-px makes borders overlap correctly when elements are stacked -->
           <div>
-            <label for="email" class="text-lg font-bold my-2 text-gray-600">Email:</label>
+            <label for="email-address" class="sr-only">Adresse e-mail</label>
             <input
+              id="email-address"
+              name="email"
               type="email"
-              id="email"
-              class="py-2 px-4 block w-full border border-gray-200 rounded-lg text-lg focus:border-blue-500 focus:ring-blue-500"
-              placeholder="Email"
-              v-model="form.email"
+              v-model.trim="email"
               required
+              class="appearance-none relative block w-full px-4 py-3 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#3498DB] focus:border-[#3498DB] sm:text-sm"
+              placeholder="Adresse e-mail"
+               aria-label="Adresse e-mail"
             />
           </div>
+        </div>
 
-          <div>
-            <label for="telephone" class="text-lg font-bold my-2 text-gray-600">Téléphone:</label>
-            <input
-              type="tel"
-              id="telephone"
-              class="py-2 px-4 block w-full border border-gray-200 rounded-lg text-lg focus:border-blue-500 focus:ring-blue-500"
-              placeholder="Téléphone"
-              v-model="form.telephone"
-              required
-            />
-          </div>
+        <!-- Submit Button -->
+        <div>
+          <button type="submit" class="group relative w-full flex justify-center py-3 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-[#3498DB] hover:bg-[#2980B9] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#3498DB] transition duration-150 ease-in-out disabled:opacity-60" :disabled="isSubmitting || !email">
+            <span class="absolute left-0 inset-y-0 flex items-center pl-3" v-if="isSubmitting">
+                <!-- Loading Spinner -->
+                <svg class="h-5 w-5 text-blue-200 animate-spin" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                   <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                   <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+            </span>
+             <span v-if="isSubmitting">Création en cours...</span>
+             <span v-else>Continuer</span>
+          </button>
+        </div>
+      </form>
 
-
-          <div>
-            <label for="dateNaissance" class="text-lg font-bold my-2 text-gray-600">Date de naissance:</label>
-            <input
-              type="date"
-              id="dateNaissance"
-              class="py-2 px-4 block w-full border border-gray-200 rounded-lg text-lg focus:border-blue-500 focus:ring-blue-500 text-gray-600"
-              v-model="form.dateNaissance"
-              required
-            />
-          </div>
-
-          <div class="">
-            <label for="sexe" class="text-lg font-bold my-2 text-gray-600">Sexe:</label>
-            <select
-              id="sexe"
-              class="py-2 px-4 block w-full border border-gray-200 rounded-lg text-lg focus:border-blue-500 focus:ring-blue-500"
-              v-model="form.sexe"
-              required
-            >
-              <option value="">Sélectionner</option>
-              <option value="Homme">Homme</option>
-              <option value="Femme">Femme</option>
-            </select>
-          </div>
-
-          <div class="col-span-2 flex justify-center">
-            <button type="submit" class="py-2 px-6 bg-[#3498DB] text-white text-lg font-bold rounded-lg w-1/2 mt-2">
-              S'inscrire
-            </button>
-          </div>
-        </form>
+      <!-- Link to Login -->
+      <div class="text-sm text-center pt-4 border-t border-gray-200">
+          <p class="text-gray-600">
+            Déjà un compte ?
+            <router-link to="/login" class="font-medium text-[#3498DB] hover:text-[#2980B9] hover:underline">
+               Connectez-vous
+            </router-link>
+         </p>
       </div>
 
-      
-      <div class="  flex flex-col justify-center" v-if="showPasswordForm">
-        <h1 class="text-3xl font-bold text-center  text-gray-600 ">Choisissez votre mot de passe</h1>
-        <form class="grid grid-cols-1 md:grid-cols-2 gap-6 px-8 w-full py-4" @submit.prevent="register">
-            <div class="flex flex-col">
-              <h1 class="mb-2 text-lg font-semibold text-gray-800"> mot de passe:</h1>
-              <input type="password"
-                class="py-2.5 sm:py-3 px-4 block w-full border border-gray-300 rounded-md sm:text-sm focus:border-blue-500 focus:ring-blue-500 disabled:opacity-50 disabled:pointer-events-none"
-                placeholder=" mot de passe" v-model="password" @input="checkPasswordStrength" />
-              <div class="flex mt-2 -mx-1">
-                <div v-for="(segment, index) in segments" :key="index" :class="['h-2 flex-auto rounded-full mx-1', segment]">
-                </div>
-              </div>
-
-              <div class="mt-3">
-                <span class="text-sm text-gray-800">Niveau:</span>
-                <span class="text-sm font-semibold text-gray-800">{{ strengthLevelText }}</span>
-              </div>
-
-              <h4 class="my-2 text-sm font-semibold text-gray-800">Votre mot de passe doit contenir:</h4>
-              <ul class="space-y-1 text-sm text-gray-500">
-                <li v-for="(status, key) in passwordMeetsCriteria" :key="key"
-                  :class="['flex items-center gap-x-2', { 'text-teal-500': status }]">
-                  <span v-if="status">
-                    ✅
-                  </span>
-                  <span v-else>
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
-                      stroke="currentColor" class="size-4">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
-                    </svg>
-                  </span>
-                  {{ criteriaText[key] }}
-                </li>
-              </ul>
-            </div>
-
-            <div class="flex flex-col">
-              <h1 class="mb-2 text-lg font-semibold text-gray-800">Confirmer le mot de passe:</h1>
-              <input type="password"
-                class="py-2.5 sm:py-3 px-4 block w-full border border-gray-300 rounded-md sm:text-sm focus:border-blue-500 focus:ring-blue-500 disabled:opacity-50 disabled:pointer-events-none"
-                placeholder="Confirmer le mot de passe" v-model="confirmPassword" @input="validatePassword" />
-              <p v-if="errorMessage" class="mt-2 text-sm text-red-500">{{ errorMessage }}</p>
-            </div>
-
-          <div class="col-span-2 flex justify-center">
-            <button type="submit"  class="py-2 px-6 bg-[#3498DB] text-white text-lg font-bold rounded-lg w-1/2 mt-2">
-              Finaliser l'inscription
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
-    <div class="col-span-6 flex flex-col justify-center  bg-gray-200 px-4 h-full min-h-screen w-full">
-      <img src="https://i.imgur.com/xjnKQW6.png" alt="" class="">
-    </div>
-  </div>
+    </div> <!-- End Card -->
+  </div> <!-- End Full screen container -->
 </template>
 
 <script>
-import axios from "../util/axios.js";
+import axios from "../util/axios.js"; // Make sure this path points to your configured axios instance
 
 export default {
-  name: "Signup",
+  name: "CreateUser",
   data() {
     return {
-      showPasswordForm: false,
-      password: "", 
-      confirmPassword: "",
-      strengthLevel: 0, 
-      passwordMeetsCriteria: {  
-        minLength: false,
-        lowercase: false,
-        uppercase: false,
-        numbers: false,
-        specialCharacters: false,
-      },
-      criteriaText: { 
-        minLength: "Le nombre minimum de caractères est de 8.",
-        lowercase: "Doit contenir des minuscules.",
-        uppercase: "Doit contenir des majuscules.",
-        numbers: "Doit contenir des chiffres.",
-        specialCharacters: "Doit contenir des caractères spéciaux.",
-      },
-      errorMessage: '', 
-      form: {
-        nom: '',
-        prenom: '',
-        dateNaissance: '',
-        telephone: '',
-        email: '',
-        sexe: '',
-      }
-      
+      email: '',
+      isSubmitting: false,
+      message: null,      // Feedback message (success or error)
+      messageType: 'error' // 'success' or 'error' to control styling
     };
   },
-  computed: {
-    strengthLevelText() {
-      const levels = ["Vide", "Faible", "Moyen", "Fort", "Très fort", "Super fort"];
-      return levels[this.strengthLevel];
-    },
-    segments() { 
-      return Array(5)
-        .fill(null)
-        .map((_, index) => {
-          return index < this.strengthLevel ? "bg-teal-500 opacity-100" : "bg-blue-500 opacity-50";
-        });
-    },
-
-  },
   methods: {
-   
-    onSubmit() {
-      
-      if (!this.form.nom || !this.form.prenom || !this.form.email || !this.form.telephone || !this.form.dateNaissance || !this.form.sexe) {
-        alert("Veuillez remplir tous les champs obligatoires.");
-        return;
-      }
-      this.showPasswordForm = true;
-    },
-    async register(event) {
-      event.preventDefault();
-      const registrationData = {
-        ...this.form,
-        password: this.password,
-        confirmPassword: this.confirmPassword,
-      };
-      if (this.password !== this.confirmPassword) {
-        alert("Les mots de passe ne correspondent pas.");
-        return;
+    async createUserAccount() {
+      // Simple client-side check
+       if (!this.email) {
+          this.message = "L'adresse e-mail est requise.";
+          this.messageType = 'error';
+          return;
+       }
+      // Add basic regex validation if needed
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(this.email)) {
+          this.message = "Veuillez entrer une adresse e-mail valide.";
+          this.messageType = 'error';
+          return;
       }
 
-      
-      
+      this.isSubmitting = true;
+      this.message = null; // Clear previous messages on new submission
 
-   await axios.post("/api/Authen/Registre", {
-    lastName: this.form.prenom,
-    firstName: this.form.nom,
-    email: this.form.email,
-    numeroTel: this.form.telephone,
-    password: this.password,
-    sex: this.form.sexe,
-    dateOfbirth: this.form.dateNaissance
-})
-.then((response) => {
-    if (response.status === 200) {
-        alert("Email confirmation a ete envoyer a votre  email !");
-        
-    }
-})
-.catch((error) => {
-    console.error("Error during registration:", error);
-    
-});
+      try {
+        const url = `/api/Authen/CreateUser`;
+        const requestBody = { email: this.email };
 
+        console.log("Sending request to:", url);
+        console.log("Request body:", requestBody);
 
+        const response = await axios.post(url, requestBody);
 
-      
-      //this.$router.push("/login");
-    },
-    checkPasswordStrength() { 
-      const pwd = this.password;
-      let strength = 0;
-      this.passwordMeetsCriteria = {
-        minLength: pwd.length >= 8,
-        lowercase: /[a-z]/.test(pwd),
-        uppercase: /[A-Z]/.test(pwd),
-        numbers: /[0-9]/.test(pwd),
-        specialCharacters: /[^a-zA-Z0-9\s]/.test(pwd),
-      };
+        console.log("API Response Status:", response.status);
+        console.log("API Response Data:", response.data);
 
-      strength += this.passwordMeetsCriteria.minLength ? 1 : 0;
-      strength += this.passwordMeetsCriteria.lowercase ? 1 : 0;
-      strength += this.passwordMeetsCriteria.uppercase ? 1 : 0;
-      strength += this.passwordMeetsCriteria.numbers ? 1 : 0;
-      strength += this.passwordMeetsCriteria.specialCharacters ? 1 : 0;
+        // --- Success Handling --- (Adjust status codes based on *your* API)
+        if ([200, 201, 202].includes(response.status)) {
+          this.message = "Compte initialisé avec succès ! Veuillez vérifier votre boîte de réception pour finaliser votre inscription.";
+          this.messageType = 'success';
+          this.email = ''; // Clear input field after successful submission
+        } else {
+          console.warn("CreateUser returned an unexpected success status:", response.status, response.data);
+          this.message = `Opération acceptée (statut ${response.status}), mais la réponse était inattendue. Veuillez vérifier votre e-mail.`;
+          this.messageType = 'success';
+        }
 
-      this.strengthLevel = strength;
-    },
-    validatePassword() {  
-      if (this.password !== this.confirmPassword) {
-        this.errorMessage = 'Les mots de passe ne correspondent pas.';
-      } else {
-        this.errorMessage = '';
+      } catch (error) {
+        console.error("Error during CreateUser API call:", error);
+        this.messageType = 'error'; // Set message type to error
+
+        if (error.response) {
+          console.error("Server Response Error Status:", error.response.status);
+          console.error("Server Response Error Data:", error.response.data);
+          let serverMessage = "Une erreur inconnue est survenue.";
+           // Extract message - customize based on your API's error structure
+          if (error.response.data) {
+             if (typeof error.response.data === 'string') { serverMessage = error.response.data; }
+             else if (error.response.data.message) { serverMessage = error.response.data.message; }
+             else if (error.response.data.title) { serverMessage = error.response.data.title; }
+             else if (error.response.data.errors) { serverMessage = Object.values(error.response.data.errors).flat().join(' ');}
+          }
+           // Specific error messages
+          if (error.response.status === 409) { this.message = "Cet e-mail est déjà utilisé. Essayez de vous connecter."; }
+          else if (error.response.status === 400) { this.message = `E-mail invalide ou requête incorrecte. (${serverMessage})`; }
+          else { this.message = `Erreur ${error.response.status}: ${serverMessage}`; }
+
+        } else if (error.request) {
+          console.error("No response received:", error.request);
+          this.message = "Erreur réseau. Impossible de contacter le serveur.";
+        } else {
+          console.error("Request Setup Error:", error.message);
+          this.message = "Erreur lors de la préparation de la requête.";
+        }
+      } finally {
+        this.isSubmitting = false; // Re-enable the submit button
       }
     },
   },
 };
 </script>
+
+<style scoped>
+/* You can add specific scoped styles here if absolutely necessary, */
+/* but Tailwind should handle most of the styling. */
+</style>

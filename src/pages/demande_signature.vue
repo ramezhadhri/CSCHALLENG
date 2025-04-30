@@ -1,6 +1,69 @@
 <template>
   <div class="">
-    <!-- <h1 class="text-center text-5xl font-bold my-8">Demandez une signature</h1> -->
+    <div class="fixed top-4 left-1/2 transform -translate-x-1/2 z-50 space-y-3 w-96 max-w-full">
+  <div 
+    v-for="alert in alerts" 
+    :key="alert.id"
+    :class="{
+      'bg-teal-100 border-teal-500': alert.type === 'success',
+      'bg-red-100 border-red-500': alert.type === 'error'
+    }"
+    class="border-l-4 rounded-lg p-4 shadow-lg"
+    role="alert"
+  >
+    <div class="flex">
+      <div class="shrink-0">
+        <span 
+          :class="{
+            'bg-teal-500 text-white': alert.type === 'success',
+            'bg-red-500 text-white': alert.type === 'error'
+          }" 
+          class="inline-flex justify-center items-center size-8 rounded-full"
+        >
+          <svg 
+            class="shrink-0 size-4" 
+            xmlns="http://www.w3.org/2000/svg" 
+            width="24" 
+            height="24" 
+            viewBox="0 0 24 24" 
+            fill="none" 
+            stroke="currentColor" 
+            stroke-width="2" 
+            stroke-linecap="round" 
+            stroke-linejoin="round"
+          >
+            <path v-if="alert.type === 'success'" d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"></path>
+            <path v-if="alert.type === 'success'" d="m9 12 2 2 4-4"></path>
+            <path v-if="alert.type === 'error'" d="M18 6 6 18"></path>
+            <path v-if="alert.type === 'error'" d="m6 6 12 12"></path>
+          </svg>
+        </span>
+      </div>
+      <div class="ms-3">
+        <h3 class="text-gray-800 font-semibold">
+          {{ alert.title || (alert.type === 'success' ? 'Success' : 'Error') }}
+        </h3>
+        <p class="text-sm text-gray-700">
+          {{ alert.message }}
+        </p>
+      </div>
+      <button 
+        @click="removeAlert(alert.id)"
+        class="ms-auto -mx-1.5 -my-1.5 p-1.5 inline-flex items-center justify-center rounded-lg"
+        :class="{
+          'text-teal-800 hover:bg-teal-200': alert.type === 'success',
+          'text-red-800 hover:bg-red-200': alert.type === 'error'
+        }"
+      >
+        <span class="sr-only">Close</span>
+        <svg class="shrink-0 size-4" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 6 6 18"></path>
+          <path d="m6 6 12 12"></path>
+        </svg>
+      </button>
+    </div>
+  </div>
+</div>
     <div class="">
       <div v-if="currentStep === 0">
         <div class="flex flex-col justify-center">
@@ -76,7 +139,7 @@
                     Positionnez les signatures
                   </span>
                   <p class="text-sm text-gray-500">
-                    Positionnez les signatures à l’endroit souhaité .
+                    Positionnez les signatures à l'endroit souhaité .
                   </p>
                 </div>
               </li>
@@ -112,9 +175,9 @@
                 Chargez vos documents PDF :
               </h1>
             </div>
-            <div class="mx-8 my-4 flex items-center">
-              <div><h1 class="mx-2">Document PDF :</h1></div>
-              <div class="mx-2 overflow-hidden rounded-xl">
+            <div class="mx-8 my-4 flex flex-col sm:flex-row items-center">
+              <div class="sm:mb-0 mb-2"><h1 class="mx-2">Document PDF :</h1></div>
+              <div class="mx-2 overflow-hidden rounded-xl w-full sm:w-auto">
                 <input
                   type="file"
                   accept="application/pdf"
@@ -201,7 +264,7 @@
                     Positionnez les signatures
                   </span>
                   <p class="text-sm text-gray-500">
-                    Positionnez les signatures à l’endroit souhaité .
+                    Positionnez les signatures à l'endroit souhaité .
                   </p>
                 </div>
               </li>
@@ -231,144 +294,108 @@
               </li>
             </ul>
           </div>
-          <div class="block">
-            <div class="mx-8">
-              <h1 class="text-center text-2xl font-bold my-4">
-                Saisissez les signataires
-              </h1>
-              <p class="text-center text-lg font-meduim my-4 text-gray-500">
-                Attention saisissez les signataires par ordre de signature.
-              </p>
-            </div>
-            <div class="mb-8 mx-4">
-              <div class="border rounded-lg overflow-hidden">
-                <table class="min-w-full divide-y divide-gray-200">
-                  <thead class="bg-[#3498DB]">
-                    <tr>
-                      <th
-                        class="px-6 py-3 text-start text-xs font-medium text-gray-100 uppercase"
-                      >
-                        Prénom
-                      </th>
-                      <th
-                        class="px-6 py-3 text-start text-xs font-medium text-gray-100 uppercase"
-                      >
-                        Nom
-                      </th>
-                      <th
-                        class="px-6 py-3 text-start text-xs font-medium text-gray-100 uppercase"
-                      >
-                        Email
-                      </th>
-                      <th
-                        class="px-6 py-3 text-start text-xs font-medium text-gray-100 uppercase"
-                      >
-                        Mobile
-                      </th>
-                      <th
-                        class="px-6 py-3 text-end text-xs font-medium text-gray-100 uppercase"
-                      ></th>
-                    </tr>
-                  </thead>
-                  <tbody class="divide-y divide-gray-200">
-                    <tr v-for="(row, index) in signataires" :key="index">
-                      <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-800">
-    <input
-      v-model="row.prenom"
-      
-      type="text"
-      class="py-3 px-4 block w-full border border-gray-500 rounded-lg text-sm focus:border-blue-500 focus:ring-blue-500"
-      placeholder="Prénom Signataire"
-    />
-   
-  </td>
-
-                      <td
-                        class="px-6 py-4 whitespace-nowrap text-sm text-gray-800"
-                      >
-                        <input
-                          v-model="row.nom"
-                          type="text"
-                          class="py-3 px-4 block w-full border border-gray-500 rounded-lg text-sm focus:border-blue-500 focus:ring-blue-500"
-                          placeholder="Nom Signataire"
-                        />
-                      </td>
-                      <td
-                        class="px-6 py-4 whitespace-nowrap text-sm text-gray-800"
-                      >
-                        <input
-                          v-model="row.email"
-                          type="email"
-                          class="py-3 px-4 block w-full border border-gray-500 rounded-lg text-sm focus:border-blue-500 focus:ring-blue-500"
-                          placeholder="Email Signataire"
-                        />
-                      </td>
-                      <td
-                        class="px-6 py-4 whitespace-nowrap text-sm font-medium"
-                      >
-                        <div
-                          class="max-w-sm flex items-center border border-gray-500 rounded-lg focus-within:border-blue-500"
-                        >
-                          <label class="mx-2">
-                            <img
-                              width="40"
-                              height="40"
-                              src="https://img.icons8.com/color/48/tunisia.png"
-                              alt="tunisia"
-                            />
-                          </label>
-                          <input
-                            v-model="row.mobile"
-                            type="tel"
-                            class="py-3 px-4 block w-full text-sm focus:border-blue-500 rounded-lg focus:ring-blue-500"
-                            placeholder="Téléphone Signataire"
-                            pattern="[0-9]{8}"
-                          />
-                        </div>
-                      </td>
-                      <td
-                        class="px-6 py-4 whitespace-nowrap text-end text-sm font-medium"
-                      >
-                        <button
-                          @click="removeRow(index)"
-                          class="text-red-600 hover:text-red-800 font-semibold"
-                        >
-                          Supprimer
-                        </button>
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-
-              <p class="mt-3 text-end">
-                <button
-                  @click="addRow"
-                  class="py-1.5 px-2 inline-flex items-center gap-x-1 text-xs font-medium rounded-full border border-dashed border-gray-200 bg-white text-gray-800 hover:bg-gray-50 focus:outline-none focus:bg-gray-50"
-                 
+         
+        <h2 class="text-xl sm:text-2xl font-bold mb-2 text-gray-800 text-center">
+          Saisissez les signataires
+        </h2>
+        <p class="text-md font-medium mb-6 text-gray-500 text-center">
+          Attention : saisissez les signataires par ordre de signature souhaité (si applicable).
+        </p>
+        <div class="space-y-6">
+            <div
+              v-for="(row, index) in signataires"
+              :key="`signer-${index}`"
+              class="border border-gray-300 rounded-lg p-4 relative bg-white shadow-sm transition-shadow hover:shadow-md"
+            >
+              <button
+                  @click="removeRow(index)"
+                  :disabled="signataires.length <= 1 || isLoading"
+                  class="absolute top-2 right-2 text-red-500 hover:text-red-700 disabled:opacity-40 disabled:cursor-not-allowed p-1 rounded-full hover:bg-red-100 focus:outline-none focus:ring-2 focus:ring-red-400 focus:ring-offset-1"
+                  aria-label="Supprimer Signataire"
                 >
-                  <svg
-                    class="shrink-0 size-3.5"
-                    xmlns="http://www.w3.org/2000/svg"
-                    width="24"
-                    height="24"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  >
+                 <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                   <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
+                 </svg>
+              </button>
+              <p class="text-lg font-semibold mb-3 text-blue-700">Signataire {{ index + 1 }}</p>
+               <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                 <div>
+                    <label :for="'prenom-' + index" class="block text-sm font-medium text-gray-700 mb-1">Prénom*</label>
+                    <input
+                      :id="'prenom-' + index"
+                      v-model.trim="row.prenom"
+                      type="text"
+                      required
+                      :disabled="isLoading"
+                      class="py-2 px-3 block w-full border border-gray-300 rounded-lg text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 disabled:opacity-70 bg-white"
+                      placeholder="Prénom"
+                    />
+                 </div>
+                 <div>
+                    <label :for="'nom-' + index" class="block text-sm font-medium text-gray-700 mb-1">Nom*</label>
+                    <input
+                      :id="'nom-' + index"
+                      v-model.trim="row.nom"
+                      type="text"
+                      required
+                      :disabled="isLoading"
+                      class="py-2 px-3 block w-full border border-gray-300 rounded-lg text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 disabled:opacity-70 bg-white"
+                      placeholder="Nom"
+                    />
+                </div>
+                </div>
+
+               <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                  <div>
+                    <label :for="'email-' + index" class="block text-sm font-medium text-gray-700 mb-1">Email*</label>
+                      <input
+                        :id="'email-' + index"
+                        v-model.trim="row.email"
+                        type="email"
+                        required
+                        :disabled="isLoading"
+                        class="py-2 px-3 block w-full border border-gray-300 rounded-lg text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 disabled:opacity-70 bg-white"
+                        placeholder="exemple@email.com"
+                      />
+                 </div>
+                  <div>
+                    <label :for="'mobile-' + index" class="block text-sm font-medium text-gray-700 mb-1">Mobile* <span class="text-xs text-gray-500">(Format: 98123456)</span></label>
+                    <div class="flex items-center border border-gray-300 rounded-lg focus-within:border-blue-500 focus-within:ring-1 focus-within:ring-blue-500 overflow-hidden bg-white">
+                      <span class="pl-3 pr-1 text-gray-500 bg-gray-50 h-full flex items-center border-r border-gray-300">+216</span>
+                      <input
+                        :id="'mobile-' + index"
+                        v-model.trim="row.mobile"
+                        type="tel"
+                        required
+                        :disabled="isLoading"
+                        class="py-2 px-3 block w-full text-sm border-0 focus:outline-none focus:ring-0 disabled:opacity-70"
+                        placeholder="XXXXXXXX"
+                        pattern="[0-9]{8}"
+                        title="Entrez 8 chiffres tunisiens (ex: 98123456)"
+                      />
+                    </div>
+                  </div>
+               </div>
+            </div>
+
+            <div class="text-center mt-6">
+               <button
+                  @click="addRow"
+                  :disabled="isLoading"
+                  class="py-1.5 px-4 inline-flex items-center gap-x-1 text-sm font-medium rounded-full border border-dashed border-gray-400 bg-white text-gray-800 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50"
+                >
+                  <svg class="shrink-0 size-4" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M5 12h14"></path>
                     <path d="M12 5v14"></path>
                   </svg>
                   Ajouter Signataire
-                </button>
-              </p>
+               </button>
             </div>
-          </div>
         </div>
       </div>
+
+        </div>
+      
       <div v-if="currentStep === 2">
         <div class="flex flex-col justify-center">
           <div class="w-full my-8">
@@ -448,7 +475,7 @@
                     Positionnez les signatures
                   </span>
                   <p class="text-sm text-gray-500">
-                    Positionnez les signatures à l’endroit souhaité .
+                    Positionnez les signatures à l'endroit souhaité .
                   </p>
                 </div>
               </li>
@@ -480,11 +507,6 @@
             </ul>
           </div>
           <div class="block">
-            <!-- <div class="my-8">
-              <h1 class="text-center text-2xl font-bold">
-                Positionnez les signatures
-              </h1>
-            </div> -->
             <div class="relative w-full flex flex-col">
               <pdfview
                 :signataires="signataires"
@@ -493,15 +515,15 @@
               />
               <div class="flex items-center justify-end">
                 <div
-                  class="flex items-center justify-end w-1/3 bg-gray-100 border border-2 rounded-lg"
+                  class="flex items-center justify-end w-full md:w-1/3 bg-gray-100 border border-2 rounded-lg p-2"
                 >
-                  <label for="confirmation" class="mx-2"
-                    >Je confirme que les informations sont correctes.</label
-                  >
+                  <label for="confirmation" class="mx-2 text-sm md:text-base">
+                    Je confirme que les informations sont correctes.
+                  </label>
                   <input
                     type="checkbox"
                     id="confirmation"
-                    class="mx-4 shrink-0 mt-0.5 border border-black rounded text-blue-600 focus:ring-blue-500 disabled:opacity-50 disabled:pointer-events-none"
+                    class="mx-2 shrink-0 mt-0.5 border border-black rounded text-blue-600 focus:ring-blue-500 disabled:opacity-50 disabled:pointer-events-none"
                     v-model="confirmation"
                   />
                 </div>
@@ -589,7 +611,7 @@
                     Positionnez les signatures
                   </span>
                   <p class="text-sm text-gray-500">
-                    Positionnez les signatures à l’endroit souhaité .
+                    Positionnez les signatures à l'endroit souhaité .
                   </p>
                 </div>
               </li>
@@ -627,88 +649,61 @@
               </h1>
             </div>
             <div class="mx-8 my-4 flex flex-col justify-center items-center">
-              <div class="border rounded-lg overflow-hidden">
-                <table class="min-w-full divide-y divide-gray-200">
-                  <thead class="bg-[#3498DB]">
-                    <tr>
-                      <th
-                        class="px-6 py-3 text-start text-xs font-medium text-gray-100 uppercase"
-                      >
-                        Document
-                      </th>
-                      <th
-                        class="px-6 py-3 text-start text-xs font-medium text-gray-100 uppercase"
-                      >
-                        Nom signataire
-                      </th>
-                      <th
-                        class="px-6 py-3 text-start text-xs font-medium text-gray-100 uppercase"
-                      >
-                        Prenom signataire
-                      </th>
-                      <th
-                        class="px-6 py-3 text-start text-xs font-medium text-gray-100 uppercase"
-                      >
-                        Email Signataire
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody class="divide-y divide-gray-200">
-                    <tr v-for="(row, index) in signataires" :key="index">
-                      <td
-                        class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-800"
-                      >
-                        {{ fileName }}
-                      </td>
-                      <td
-                        class="px-6 py-4 whitespace-nowrap text-sm text-gray-800"
-                      >
-                        {{ row.nom }}
-                      </td>
-                      <td
-                        class="px-6 py-4 whitespace-nowrap text-sm text-gray-800"
-                      >
-                        {{ row.prenom }}
-                      </td>
-                      <td
-                        class="px-6 py-4 whitespace-nowrap text-sm font-medium"
-                      >
-                        {{ row.email }}
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
+              <!-- New design for step 4 - Card layout instead of table -->
+              <div class="w-full max-w-4xl space-y-6">
+                <div class="bg-white rounded-lg shadow-md p-6">
+                  <h2 class="text-xl font-semibold mb-4">Documents à signer</h2>
+                  <div class="space-y-4">
+                    <div v-for="doc in pdfDocuments" :key="doc.docId" class="border-b pb-4">
+                      <p class="font-medium">{{ doc.fileName || 'Document PDF' }}</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="bg-white rounded-lg shadow-md p-6">
+                  <h2 class="text-xl font-semibold mb-4">Signataires</h2>
+                  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <div v-for="(signer, index) in signataires" :key="index" class="border rounded-lg p-4">
+                      <h3 class="font-medium">{{ signer.prenom }} {{ signer.nom }}</h3>
+                      <p class="text-gray-600 text-sm mt-1">{{ signer.email }}</p>
+                      <p class="text-gray-600 text-sm">{{ signer.mobile }}</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="bg-white rounded-lg shadow-md p-6">
+                  <h2 class="text-xl font-semibold mb-4">Options de signature</h2>
+                  <div class="space-y-4">
+                    <select
+                      v-model="signaturetype"
+                      class="py-3 px-4 pe-9 block w-full bg-gray-100 border-transparent rounded-lg text-sm focus:border-blue-500 focus:ring-blue-500 disabled:opacity-50 disabled:pointer-events-none"
+                    >
+                      <option value="" disabled selected>
+                        Choisir le type de signature
+                      </option>
+                      <option value="Simple">Signature Simple</option>
+                      <option value="Digigo">Signature DigiGo</option>
+                    </select>
+                  </div>
+                </div>
+
+                <button
+                  @click="goToSuiviDocument"
+                  :disabled="!signaturetype"
+                  class="py-3 px-6 w-full md:w-auto inline-flex justify-center items-center gap-x-2 text-sm font-medium rounded-lg border border-transparent bg-[#2563eb] text-white hover:bg-blue-700 focus:outline-none focus:bg-blue-700 disabled:opacity-50 disabled:pointer-events-none"
+                >
+                  Envoyer la demande de signature
+                </button>
               </div>
-              <h1 class="font-bold my-2 text-lg">
-                choisir le type de signature:
-              </h1>
-              <select
-                v-model="signaturetype"
-                class="py-3 px-4 pe-9 block w-1/2 mx-auto bg-gray-100 border-transparent rounded-lg text-sm focus:border-blue-500 focus:ring-blue-500 disabled:opacity-50 disabled:pointer-events-none"
-              >
-                <option value="" disabled selected>
-                  Choisir le type de signature
-                </option>
-                <option value="Simple">Signature Simple</option>
-                <option value="Digigo">Signature DigiGo</option>
-              </select>
-              <button
-                @click="goToSuiviDocument"
-                :disabled="!signaturetype"
-                class="py-3 px-4 my-8 inline-flex items-center gap-x-2 text-sm font-medium rounded-lg border border-transparent bg-[#2563eb] text-white hover:bg-blue-700 focus:outline-none focus:bg-blue-700 disabled:opacity-50 disabled:pointer-events-none"
-              >
-                envoyer
-              </button>
-              <pre>{{ signatures }}</pre>
             </div>
           </div>
         </div>
       </div>
     </div>
 
-    <div class="flex justify-between mx-8 my-4">
+    <div class="flex flex-col sm:flex-row justify-between mx-8 my-4 gap-4">
       <button
-        class="py-3 px-4 inline-flex items-center gap-x-2 text-sm font-medium rounded-lg border border-gray-200 bg-white text-gray-800 shadow-sm hover:bg-gray-50 focus:outline-none focus:bg-gray-50 disabled:opacity-50 disabled:pointer-events-none"
+        class="py-3 px-4 inline-flex items-center justify-center gap-x-2 text-sm font-medium rounded-lg border border-gray-200 bg-white text-gray-800 shadow-sm hover:bg-gray-50 focus:outline-none focus:bg-gray-50 disabled:opacity-50 disabled:pointer-events-none"
         @click="prevStep"
         :disabled="isprevStepDisabled"
       >
@@ -730,7 +725,7 @@
         Etape Précédente
       </button>
       <button
-        class="py-3 px-4 inline-flex items-center gap-x-2 text-sm font-medium rounded-lg border border-transparent bg-[#2563eb] text-white hover:bg-blue-700 focus:outline-none focus:bg-blue-700 disabled:opacity-50 disabled:pointer-events-none"
+        class="py-3 px-4 inline-flex items-center justify-center gap-x-2 text-sm font-medium rounded-lg border border-transparent bg-[#2563eb] text-white hover:bg-blue-700 focus:outline-none focus:bg-blue-700 disabled:opacity-50 disabled:pointer-events-none"
         @click="nextStep"
         :disabled="isNextStepDisabled"
       >
@@ -759,13 +754,8 @@
 import pdfview from "../components/pdfview.vue";
 import * as pdfjsLib from "pdfjs-dist/legacy/build/pdf";
 import pdfWorker from "pdfjs-dist/legacy/build/pdf.worker?url";
-import Pdfview from "../components/pdfview.vue";
-pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorker;
 import { useRouter } from "vue-router";
-
-
 import logoImage from "../assets/Capture_d_écran_2025-04-02_000256-removebg-preview.png";
-
 import { PDFDocument, rgb, scale, StandardFonts } from "pdf-lib";
 import { saveAs } from "file-saver";
 import instance from "../util/axios.js";
@@ -777,278 +767,141 @@ export default {
   },
   data() {
     return {
-      pdfDocuments: [], 
+      pdfDocuments: [],
       transactionId: '',
       currentStep: 0,
       signaturetype: "",
       fileName: "",
       base64pdf: "",
       signataires: [{ prenom: "", nom: "", email: "", mobile: "" }],
-      
+      alerts: [],
       signatures: [],
       confirmation: false,
       positions: [{ pageNumber: 0, x: 57.59, y: 291.37 }],
-      
     };
   },
   computed: {
-    
     isprevStepDisabled() {
-      if (this.currentStep === 0) {
-        return true;
-      } else if (this.currentStep === 3) {
-        return true;
-      } else {
-        return false;
-      }
+      return this.currentStep === 0 || this.currentStep === 3;
     },
     isNextStepDisabled() {
-      if (this.currentStep === 0) {
-        return false;
-      } else if (this.currentStep === 1) {
-        return !this.isSignatairesValid;
-      } else if (this.currentStep === 2) {
-        return this.signatures.length === 0 || !this.confirmation;
-      } else if (this.currentStep === 3) {
-        return true;
-      } else {
-        return false;
-      }
+      if (this.currentStep === 0) return false;
+      if (this.currentStep === 1) return !this.isSignatairesValid;
+      if (this.currentStep === 2) return this.signatures.length === 0 || !this.confirmation;
+      return false;
     },
     isSignatairesValid() {
-      return this.signataires.every(
-        (signataire) => signataire.prenom && signataire.nom && signataire.email
-      );
+      return this.signataires.every(s => s.prenom && s.nom && s.email);
     },
   },
-
   methods: {
-  
-    async addImageToPdf() {
-      try {
-        console.log("add image here" + this.base64pdf);
-        const pdfBlob = await fetch(
-          `data:application/pdf;base64,${this.base64pdf}`
-        ).then((res) => res.blob());
-        console.log("pdfblob ramez" + pdfBlob.arrayBuffer());
-        const pdfBytes = new Uint8Array(await pdfBlob.arrayBuffer());
-        //.log("pdfbytes Ramez"+pdfBytes);
-        //const pdfbin = atob(this.pdfBase64);
-        //const pdfBytes = new Uint8Array(pdfbin.length);
-        const pdfDoc = await PDFDocument.load(pdfBytes); //pdf document utilise seulement un tableau d'octets
-
-        console.log("PDF chargé avec succès.");
-
-        const imageBlob = await fetch(
-          `data:image/png;base64,${this.imageBase64}`
-        ).then((res) => res.blob());
-        const imageBytes = new Uint8Array(await imageBlob.arrayBuffer());
-        const img = await pdfDoc.embedPng(imageBytes);
-        const imageByttes = await fetch(logoImage).then((res) =>
-          res.arrayBuffer()
-        );
-        const image = await pdfDoc.embedPng(imageByttes);
-
-        const font = await pdfDoc.embedFont(StandardFonts.Helvetica);
-
-        const pages = pdfDoc.getPages();
-
-        for (const signer of this.signatures) {
-          for (const pos of signer.positions) {
-            const page = pages[pos.pageNumber - 1];
-            const { width, height } = page.getSize();
-
-            const imgWidth = width / 8;
-            const imgHeight = height / 10;
-
-            const positionX = pos.x - 20 + (imgWidth + 100) / 2;
-            const positionY = pos.y;
-            page.drawImage(image, {
-              x: pos.x / 0.75,
-              y: pos.y / 0.75,
-              width: imgWidth + 20,
-              height: imgHeight,
-            });
-            page.drawImage(img, {
-              x: positionX / 0.75,
-              y: positionY / 0.75,
-              width: imgWidth,
-              height: imgHeight,
-            });
-            this.date = new Date();
-            const day = this.date.getDate();
-            const mounth = this.date.getMonth() + 1;
-            const year = this.date.getFullYear();
-
-            page.drawText(` Ramez Hadhri le ${day}-${mounth}-${year}  `, {
-              x: pos.x / 0.75,
-              y: (pos.y + imgHeight - 20) / 0.75,
-              size: 12,
-              font,
-              color: rgb(0, 0, 0),
-            });
-
-            console.log("Image et texte ajoutés avec succès.");
-          }
-        }
-
-        const modifiedPdfBytes = await pdfDoc.save();
-        const blob = new Blob([modifiedPdfBytes], { type: "application/pdf" });
-        saveAs(blob, `${this.fileName}-signé.pdf`);
-        console.log("PDF téléchargé avec succès.");
-      } catch (error) {
-        console.error("Erreur lors de la modification du PDF :", error.message);
-      }
+    addAlert(type, message, title = '') {
+      const id = Date.now();
+      this.alerts.push({ id, type, message, title });
+      setTimeout(() => this.removeAlert(id), 1000);
     },
-   async goToSuiviDocument() {
-    const sigConf = [];
-
-// Parcourir chaque document
-for (const [docId, signers] of Object.entries(this.signatures)) {
-  for (const signer of signers) {
-    // Vérifier si ce signataire existe déjà dans sigConf
-    let existingSigner = sigConf.find(s => s.signer.email === signer.email);
-
-    if (!existingSigner) {
-      // Créer un nouveau signer
-      existingSigner = {
-        signer: {
-          firstName: signer.prenom,
-          lastName: signer.nom,
-          email: signer.email,
-          phoneNumber: "", // Remplir si besoin
-        },
-        sigType: this.signaturetype,
-        sigMode: "ByEmail",
-        docsConfigs: [],
-        receiveDocument: true,
-        redirectionUrl: {
-          succesUrl: "string",
-          failedUrl: "string"
-        }
-      };
-      sigConf.push(existingSigner);
-    }
-
-    
-    existingSigner.docsConfigs.push({
-      page: signer.page,
-      xAxis: signer.pdfX,
-      yAxis: signer.pdfY,
-      neoDocId: docId
-    });
-  }
-}
-
-
-
-await instance.post(`/api/Transaction/${this.transactionId}/lunch`, {
-  sigConf,
-  observers: [
-    {
-      firstName: "",
-      lastName: "",
-      email: "",
-      phoneNumber: ""
-    }
-  ],
-  lang: "string",
-  parallelSignatures: true,
-  message: "string",
-  callbackUrl: "string"
-})
-.then(response => {
-  console.log("✅ Success:", response.data,sigConf);
-
-})
-.catch(error => {
-  console.error("❌ Error:", error.response ? error.response.data : error.message);
-});
-
-
-        
+    removeAlert(id) {
+      this.alerts = this.alerts.filter(alert => alert.id !== id);
     },
-    handleSignaturePositions(positions) {
-      this.signatures = positions;
-      console.log("Received Signature Positions:", positions);
-    },
-    async handlepdf(event) {
-  const files = event.target.files;
-
-  if (!files.length) {
-    console.error("No files selected.");
-    return;
-  }
-
-  const pdfPromises = [];
-
-  for (const file of files) {
-    if (file.type === "application/pdf") {
-      const reader = new FileReader();
-
-      const promise = new Promise((resolve, reject) => {
-        reader.onload = (e) => {
-          const base64pdf = e.target.result.split(",")[1];
-
-          resolve({
-            fileName: file.name,
-            fileExtension: "pdf",
-            fileBase64: base64pdf,
-            withQRSecure: false,
-            qrPositionX: 0,
-            qrPositionY: 0,
-            qrPage: 0,
-          });
-        };
-
-        reader.onerror = (error) => reject(error);
-        reader.readAsDataURL(file);
-      });
-
-      pdfPromises.push(promise);
-    }
-  }
-
-  try {
-    const pdfsArray = await Promise.all(pdfPromises);
-    const response = await instance.post("/api/Transaction/pdfs", pdfsArray);
-    
-    // Store all documents
-    this.pdfDocuments = response.data.documents.map(doc => ({
-      docId: doc.docId,
-      docBase64: doc.docBase64,
-     
-    }));
-    
-    this.transactionId = response.data.transId;
-    
-   
-   
-    
-  } catch (error) {
-    console.error(error.response?.data?.message || error.message);
-  }
-},
-
-
-
     nextStep() {
-      if (this.currentStep < 3) {
-        this.currentStep++;
-      }
+      if (this.currentStep < 3) this.currentStep++;
     },
     prevStep() {
-      if (this.currentStep > 0) {
-        this.currentStep--;
-      }
+      if (this.currentStep > 0) this.currentStep--;
     },
     addRow() {
       this.signataires.push({ prenom: "", nom: "", email: "", mobile: "" });
     },
     removeRow(index) {
-      
-      this.signataires.splice(index, 1);
+      if (this.signataires.length > 1) this.signataires.splice(index, 1);
     },
-  },
+    async handlepdf(event) {
+      try {
+        const files = event.target.files;
+        if (!files.length) return;
+
+        const pdfPromises = Array.from(files)
+          .filter(file => file.type === "application/pdf")
+          .map(file => new Promise(resolve => {
+            const reader = new FileReader();
+            reader.onload = e => resolve({
+              fileName: file.name,
+              fileExtension: "pdf",
+              fileBase64: e.target.result.split(",")[1],
+              withQRSecure: false,
+              qrPositionX: 0,
+              qrPositionY: 0,
+              qrPage: 0,
+            });
+            reader.readAsDataURL(file);
+          }));
+
+        const pdfsArray = await Promise.all(pdfPromises);
+        const response = await instance.post("/api/Transaction/pdfs", pdfsArray);
+        this.pdfDocuments = response.data.documents.map(doc => ({
+          docId: doc.docId,
+          docBase64: doc.docBase64,
+        }));
+        this.transactionId = response.data.transId;
+        this.addAlert('success', 'Documents uploaded successfully');
+      } catch (error) {
+        this.addAlert('error', error.response?.data?.message || 'Failed to upload documents');
+      }
+    },
+    async goToSuiviDocument() {
+      try {
+        const sigConf = [];
+        for (const [docId, signers] of Object.entries(this.signatures)) {
+          for (const signer of signers) {
+            let existingSigner = sigConf.find(s => s.signer.email === signer.email);
+            if (!existingSigner) {
+              existingSigner = {
+                signer: {
+                  firstName: signer.prenom,
+                  lastName: signer.nom,
+                  email: signer.email,
+                  phoneNumber: signer.mobile || "",
+                },
+                sigType: this.signaturetype,
+                sigMode: "ByEmail",
+                docsConfigs: [],
+                receiveDocument: true,
+                redirectionUrl: {
+                  succesUrl: "string",
+                  failedUrl: "string"
+                }
+              };
+              sigConf.push(existingSigner);
+            }
+            existingSigner.docsConfigs.push({
+              page: signer.page,
+              xAxis: signer.pdfX,
+              yAxis: signer.pdfY,
+              neoDocId: docId
+            });
+          }
+        }
+
+        await instance.post(`/api/Transaction/${this.transactionId}/lunch`, {
+          sigConf,
+          observers: [],
+          lang: "fr",
+          parallelSignatures: true,
+          message: "Veuillez signer ce document",
+          callbackUrl: ""
+        }).then(()=>{
+          this.addAlert('success', 'Demande Signature request sent successfully');
+        });
+        
+        
+        this.$router.push("/home");
+      } catch (error) {
+        this.addAlert('error', error.response?.data?.message || 'Failed to send signature request');
+      }
+    },
+    handleSignaturePositions(positions) {
+      this.signatures = positions;
+    }
+  }
 };
 </script>
