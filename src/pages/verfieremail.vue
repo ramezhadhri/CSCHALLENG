@@ -54,7 +54,7 @@ const encodedToken = encodeURIComponent(token);
           this.verificationSuccess = true;
 
           
-            this.$router.push("/login");
+            this.$router.push(`/registre/${email}`);
          
         } else {
           this.verificationSuccess = false;

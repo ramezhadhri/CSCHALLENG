@@ -4,7 +4,7 @@
   </div>
   <div class="w-full max-w-xl mx-auto border border-gray-300 px-4 sm:px-8 py-6 sm:py-8 rounded-lg shadow-md">
 
-    <!-- Display Saved Signatures -->
+    
     <div v-if="signatureData.length > 0" class="mb-6">
        <h2 class="text-lg font-semibold text-center mb-4">
          Mes signatures enregistrées ({{ signatureData.length }}/3)
@@ -31,10 +31,10 @@
        </div>
     </div>
 
-    <!-- Separator -->
+   
     <hr v-if="signatureData.length > 0 && signatureData.length < 3" class="my-6 border-gray-300">
 
-    <!-- Drawing Pad Area (conditional) -->
+   
      <div v-if="showDrawingPad" class="mb-4">
          <h2 class="text-lg font-semibold mb-3 text-center">Dessinez votre signature ci-dessous :</h2>
         <canvas
@@ -57,12 +57,12 @@
          </div>
      </div>
 
-    <!-- Add/Upload Area (conditional) -->
+   
     <div v-if="!showDrawingPad && signatureData.length < 3" class="col-span-12">
        <h2 class="text-lg font-semibold text-center mb-4">Ajouter une nouvelle signature</h2>
       <div class="flex items-center justify-center w-full flex-col sm:flex-row gap-4">
 
-         <!-- Draw Button -->
+        
           <button
             @click="activateDrawingPad"
              class="flex-1 w-full sm:w-auto flex flex-col items-center justify-center min-h-[12rem] sm:min-h-[16rem] border-2 border-blue-400 border-dashed rounded-lg cursor-pointer bg-blue-50 hover:bg-blue-100 transition-colors duration-150 text-blue-700 p-4 text-center"
@@ -72,7 +72,7 @@
               <p class="text-xs sm:text-sm text-gray-600">Créer avec la souris/doigt</p>
           </button>
 
-        <!-- Upload Button/Area -->
+       
         <label
           for="dropzone-file"
            class="flex-1 w-full sm:w-auto flex flex-col items-center justify-center min-h-[12rem] sm:min-h-[16rem] border-2 border-gray-300 border-dashed rounded-lg cursor-pointer bg-gray-50 hover:bg-gray-100 transition-colors duration-150 p-4 text-center"
@@ -88,7 +88,7 @@
       </div>
     </div>
 
-     <!-- Message when max signatures reached -->
+  
      <div v-if="!showDrawingPad && signatureData.length >= 3" class="text-center text-gray-600 mt-6">
         Vous avez atteint le nombre maximum de 3 signatures enregistrées.
      </div>
@@ -97,28 +97,28 @@
 </template>
 
 <script>
-import axios from 'axios'; // Keep if used elsewhere, not directly needed for signature part if using 'instance'
-import instance from '../util/axios'; // Assuming this is your configured axios instance
+import axios from 'axios'; 
+import instance from '../util/axios';
 import SignaturePad from 'signature_pad';
-import { nextTick } from 'vue'; // Import nextTick
+import { nextTick } from 'vue'; 
 
 export default {
-  name: 'SignatureManager', // Give component a name
+  name: 'Signatures', 
   data() {
     return {
-      // signatureImg: "", // Unused based on current logic
-      signatureData: [], // Holds BASE64 data URLs of saved signatures from backend
-      showDrawingPad: false, // Control visibility of the drawing canvas
-      signaturePadInstance: null, // Holds the SignaturePad library instance
-      isDrawingPadEmpty: true, // Track if the user has drawn anything
-      // Adjust canvas dimensions for responsiveness or desired fixed size
-      canvasWidth: 400, // Base width
-      canvasHeight: 200, // Base height
+     
+      signatureData: [], 
+      showDrawingPad: false, 
+      signaturePadInstance: null, 
+      isDrawingPadEmpty: true, 
+      
+      canvasWidth: 400, 
+      canvasHeight: 200,
     };
   },
   mounted() {
     this.getSignatures();
-    // Init pad only when shown
+    
     window.addEventListener('resize', this.resizeCanvas);
   },
   beforeUnmount() {
@@ -132,11 +132,10 @@ export default {
         try {
             const res = await instance.get("/api/Signature/getsignatures");
             this.signatureData = res.data.map(signature => {
-                // Ensure the base64 string is correctly formatted as a data URL
-                // Assuming API returns RAW base64 string without prefix
-                const extension = signature.sigExtension?.toLowerCase() || 'png'; // default to png if not provided
+                
+                const extension = signature.sigExtension?.toLowerCase() || 'png';
                 let prefix = `data:image/${extension};base64,`;
-                // Handle SVG specific case if needed
+               
                 if (extension === 'svg') {
                      prefix = `data:image/svg+xml;base64,`;
                 }
@@ -156,14 +155,14 @@ export default {
 
            if (this.signaturePadInstance) { this.signaturePadInstance.off(); }
 
-           // Adjust parent container's width if needed, before calculating canvas size
-            this.setCanvasDimensions(canvas); // Set initial size and high DPI buffer
+           
+            this.setCanvasDimensions(canvas); 
 
            this.signaturePadInstance = new SignaturePad(canvas, {
                 backgroundColor: 'rgb(255, 255, 255)',
                 penColor: 'rgb(0, 0, 0)'
             });
-            // Redundant clear? resize already clears. Kept just in case.
+           
             this.signaturePadInstance.clear();
 
              this.signaturePadInstance.addEventListener("beginStroke", () => { this.isDrawingPadEmpty = false; });
@@ -172,14 +171,14 @@ export default {
        });
     },
 
-    // Set canvas logical and physical dimensions
+   
     setCanvasDimensions(canvas) {
          if (!canvas) return;
 
-        // Determine logical size (e.g., match parent width, up to a max)
+        
          const parentWidth = canvas.parentElement.clientWidth > 0 ? canvas.parentElement.clientWidth - 10 : this.canvasWidth; // Subtract padding/border
-         const logicalWidth = Math.min(parentWidth, 600); // Example max width
-         const logicalHeight = Math.round(logicalWidth / 2); // Maintain 2:1 aspect ratio
+         const logicalWidth = Math.min(parentWidth, 600); 
+         const logicalHeight = Math.round(logicalWidth / 2); 
 
          this.canvasWidth = logicalWidth;
          this.canvasHeight = logicalHeight;
@@ -193,19 +192,15 @@ export default {
     },
 
     resizeCanvas() {
-         if (!this.signaturePadInstance || !this.showDrawingPad) return; // Only resize if pad active
+         if (!this.signaturePadInstance || !this.showDrawingPad) return;
          const canvas = this.$refs.signaturePadCanvas;
          if (!canvas) return;
 
          console.log("Resizing canvas...");
-         // Store current content, resize, clear, restore content
+         
          const data = this.signaturePadInstance.toDataURL();
-         this.setCanvasDimensions(canvas); // Recalculate and set size
-         this.signaturePadInstance.clear(); // Necessary after context scale change
-          // Note: Redrawing previous content might be desired on resize, but often clearing is fine.
-         // If needed:
-         // this.signaturePadInstance.fromDataURL(data);
-          // Make sure empty state is correct after resize/redraw logic
+         this.setCanvasDimensions(canvas); 
+         this.signaturePadInstance.clear(); 
          this.isDrawingPadEmpty = this.signaturePadInstance.isEmpty();
          console.log("Canvas Resized & Cleared");
     },
@@ -231,9 +226,8 @@ export default {
       if (this.signatureData.length >= 3) { alert("Maximum de 3 signatures atteint."); return; }
 
       try {
-        // Reduce quality slightly for smaller file size if needed (0.0 to 1.0)
-        // const base64DataURL = this.signaturePadInstance.toDataURL('image/png', 0.9);
-        const base64DataURL = this.signaturePadInstance.toDataURL(); // Default PNG
+       
+        const base64DataURL = this.signaturePadInstance.toDataURL(); 
         const base64String = base64DataURL.split(',')[1];
 
         await instance.post("/api/Signature/AddSignature", {
@@ -244,7 +238,7 @@ export default {
 
         console.log("Drawn signature sent.");
         this.signaturePadInstance.clear(); this.isDrawingPadEmpty = true; this.showDrawingPad = false;
-        await this.getSignatures(); // Refresh
+        await this.getSignatures(); 
 
       } catch (error) {
         console.error("Error saving drawn signature:", error.response?.data || error.message);
@@ -252,20 +246,15 @@ export default {
       }
     },
 
-    async handleFileUpload(event) { // Make async
+    async handleFileUpload(event) { 
         const file = event.target.files[0];
-        if (!file) return; // No file selected
+        if (!file) return;
 
         if (this.signatureData.length >= 3) { alert("Maximum 3 signatures."); event.target.value = null; return; }
         const validTypes = ["image/png", "image/jpeg", "image/jpg", "image/svg+xml"];
         if (!validTypes.includes(file.type)) { alert("Type invalide (PNG, JPG, SVG)."); event.target.value = null; return; }
 
-        // Optional: Check file size
-        // const maxSizeMB = 2;
-        // if (file.size > maxSizeMB * 1024 * 1024) {
-        //     alert(`Fichier trop grand (Max ${maxSizeMB}MB).`);
-        //     event.target.value = null; return;
-        // }
+       
 
         const reader = new FileReader();
         reader.onload = async () => {
@@ -291,41 +280,24 @@ export default {
     },
 
     async removeSignature(indexToRemove) {
-        if (indexToRemove < 0 || indexToRemove >= this.signatureData.length) { console.warn("Invalid index:", indexToRemove); return; }
-        if (!confirm("Êtes-vous sûr de vouloir supprimer cette signature ?")) { return; }
-
-        const signatureToRemoveBase64 = this.signatureData[indexToRemove].split(',')[1];
-
-         try {
-             // --- IMPORTANT: IMPLEMENT BACKEND DELETE ---
-             // await instance.delete(`/api/Signature/deleteSignature`, { data: { signatureBase64: signatureToRemoveBase64 } });
-              await new Promise(resolve => setTimeout(resolve, 100)); // Simulate network delay for now
-              console.warn("Backend delete simulated for index:", indexToRemove);
-             // --- END IMPORTANT ---
-
-            await this.getSignatures(); // Refresh list AFTER backend confirms deletion
-
-         } catch (error) {
-             console.error("Error removing signature:", error.response?.data || error.message);
-             alert("Erreur suppression signature.");
-         }
+     
     },
   },
 };
 </script>
 
 <style scoped>
-/* Add specific styles if needed, Tailwind covers most */
+
 .aspect-video {
-  aspect-ratio: 16 / 9; /* Or remove if natural aspect ratio is better */
+  aspect-ratio: 16 / 9;
 }
 .text-xxs { font-size: 0.65rem; line-height: 0.9rem; }
 
-/* Style the signature pad */
+
 canvas[ref="signaturePadCanvas"] {
   cursor: crosshair;
-  /* Ensure width/height styles set in JS are respected */
-   max-width: 100%; /* Prevent exceeding parent bounds */
-   height: auto; /* Allow height to adjust based on JS setting */
+  
+   max-width: 100%; 
+   height: auto; 
 }
 </style>

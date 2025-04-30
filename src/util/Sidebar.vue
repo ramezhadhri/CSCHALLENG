@@ -23,7 +23,7 @@
             Demander signature
           </router-link>
         </li>
-         <!-- <li>
+         <li>
               <router-link
                 to="/signer"
                 @click="linkClicked"
@@ -33,7 +33,7 @@
                   <img src="https://i.imgur.com/sipjAkg.png" class="h-8 w-8 mx-2 flex-shrink-0" alt="Documents Icon">
                  Document à signer
               </router-link>
-          </li> -->
+          </li>
          <li>
             <button
                 type="button"

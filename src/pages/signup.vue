@@ -36,7 +36,7 @@
          <!-- <input type="hidden" name="remember" value="true"> -->
         <div class="rounded-md shadow-sm -space-y-px">
            <!-- -space-y-px makes borders overlap correctly when elements are stacked -->
-          <div>
+          <div v-if="this.show">
             <label for="email-address" class="sr-only">Adresse e-mail</label>
             <input
               id="email-address"
@@ -53,7 +53,7 @@
 
         <!-- Submit Button -->
         <div>
-          <button type="submit" class="group relative w-full flex justify-center py-3 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-[#3498DB] hover:bg-[#2980B9] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#3498DB] transition duration-150 ease-in-out disabled:opacity-60" :disabled="isSubmitting || !email">
+          <button type="submit" v-if="this.show" class="group relative w-full flex justify-center py-3 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-[#3498DB] hover:bg-[#2980B9] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#3498DB] transition duration-150 ease-in-out disabled:opacity-60" :disabled="isSubmitting || !email">
             <span class="absolute left-0 inset-y-0 flex items-center pl-3" v-if="isSubmitting">
                 <!-- Loading Spinner -->
                 <svg class="h-5 w-5 text-blue-200 animate-spin" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
@@ -90,19 +90,20 @@ export default {
     return {
       email: '',
       isSubmitting: false,
-      message: null,      // Feedback message (success or error)
-      messageType: 'error' // 'success' or 'error' to control styling
+      message: null,      
+      messageType: 'error' ,
+      show:true
     };
   },
   methods: {
     async createUserAccount() {
-      // Simple client-side check
+     
        if (!this.email) {
           this.message = "L'adresse e-mail est requise.";
           this.messageType = 'error';
           return;
        }
-      // Add basic regex validation if needed
+      
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
       if (!emailRegex.test(this.email)) {
           this.message = "Veuillez entrer une adresse e-mail valide.";
@@ -111,60 +112,33 @@ export default {
       }
 
       this.isSubmitting = true;
-      this.message = null; // Clear previous messages on new submission
+      this.message = null; 
 
       try {
-        const url = `/api/Authen/CreateUser`;
-        const requestBody = { email: this.email };
+        
 
-        console.log("Sending request to:", url);
-        console.log("Request body:", requestBody);
+       
 
-        const response = await axios.post(url, requestBody);
-
-        console.log("API Response Status:", response.status);
-        console.log("API Response Data:", response.data);
-
-        // --- Success Handling --- (Adjust status codes based on *your* API)
-        if ([200, 201, 202].includes(response.status)) {
+         await axios.post(`https://localhost:7059/api/Authen/CreateUser?email=${this.email}`).then(()=>{
           this.message = "Compte initialisé avec succès ! Veuillez vérifier votre boîte de réception pour finaliser votre inscription.";
           this.messageType = 'success';
-          this.email = ''; // Clear input field after successful submission
-        } else {
-          console.warn("CreateUser returned an unexpected success status:", response.status, response.data);
-          this.message = `Opération acceptée (statut ${response.status}), mais la réponse était inattendue. Veuillez vérifier votre e-mail.`;
-          this.messageType = 'success';
-        }
+          this.email = ''; 
+          this.show=false;
+        }).catch(()=>{
+          this.messageType = 'error';
+          this.message = "error";
+        });
+
+
+        
 
       } catch (error) {
         console.error("Error during CreateUser API call:", error);
         this.messageType = 'error'; // Set message type to error
-
-        if (error.response) {
-          console.error("Server Response Error Status:", error.response.status);
-          console.error("Server Response Error Data:", error.response.data);
-          let serverMessage = "Une erreur inconnue est survenue.";
-           // Extract message - customize based on your API's error structure
-          if (error.response.data) {
-             if (typeof error.response.data === 'string') { serverMessage = error.response.data; }
-             else if (error.response.data.message) { serverMessage = error.response.data.message; }
-             else if (error.response.data.title) { serverMessage = error.response.data.title; }
-             else if (error.response.data.errors) { serverMessage = Object.values(error.response.data.errors).flat().join(' ');}
-          }
-           // Specific error messages
-          if (error.response.status === 409) { this.message = "Cet e-mail est déjà utilisé. Essayez de vous connecter."; }
-          else if (error.response.status === 400) { this.message = `E-mail invalide ou requête incorrecte. (${serverMessage})`; }
-          else { this.message = `Erreur ${error.response.status}: ${serverMessage}`; }
-
-        } else if (error.request) {
-          console.error("No response received:", error.request);
-          this.message = "Erreur réseau. Impossible de contacter le serveur.";
-        } else {
-          console.error("Request Setup Error:", error.message);
-          this.message = "Erreur lors de la préparation de la requête.";
-        }
+         
+        
       } finally {
-        this.isSubmitting = false; // Re-enable the submit button
+        this.isSubmitting = false; 
       }
     },
   },

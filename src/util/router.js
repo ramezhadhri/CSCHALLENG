@@ -18,6 +18,7 @@ import Forgotpassword from "../pages/forgotpassword.vue";
 import Verfieremail from "../pages/verfieremail.vue";
 import SignerExistant from "../pages/signerExistant.vue";
 import Doctraité from "../components/doctraité.vue";
+import Registre from "../pages/registre.vue";
 
 const routes = [
    
@@ -55,11 +56,6 @@ const routes = [
             component:Signer ,
             meta: { requiresAuth: true }
           },{
-             path: '/view-document/:id',
-             component: ViewDocument,
-             props: true ,
-             meta: { requiresAuth: true }
-          },{
             path: '/document/:id',
             component: Document,
             props: true ,
@@ -89,7 +85,10 @@ const routes = [
       {
         path: "/signup",
         component: Signup,
-      },
+      },{
+        path: '/registre/:email',
+        component: Registre
+        },
       {
         path: "/login",
         component: Login,
@@ -99,7 +98,11 @@ const routes = [
       },{
         path: "/verify-email",
         component: Verfieremail,
-      }
+      },{
+        path: '/sign/Demande/:nextSigner/trans/:uuid',
+        component: ViewDocument,
+        
+     }
       
  
 ];

@@ -1,6 +1,6 @@
 <template>
   <nav class="h-16 border-b border-gray-200 bg-white shadow-sm">
-    <div class="mx-auto flex h-full max-w-screen-xl items-center justify-between px-4 sm:px-6 lg:px-8">
+    <div class="mx-auto flex h-full max-w-screen-xl items-center justify-between px-4 md:px-6 lg:px-0">
       <!-- Logo -->
       <RouterLink to="/home" class="flex items-center" aria-label="Go to Homepage">
         <h1 class="text-3xl sm:text-4xl font-bold text-[#3498DB]">
@@ -10,7 +10,7 @@
 
       <!-- Desktop Right Side Items -->
       <div class="hidden items-center gap-4 lg:flex">
-        <!-- Notification Button & Dropdown -->
+       
         <div ref="notificationContainer" class="relative">
           <button
             @click="toggleNotificationDropdown"
