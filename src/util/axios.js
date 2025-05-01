@@ -2,7 +2,7 @@
 import axios from "axios";
 
 const instance = axios.create({
-  baseURL: "https://localhost:7059",
+  baseURL: "http://192.168.1.15:7059",
  
   
 });

@@ -76,71 +76,7 @@
         </div>
       </div>
 
-      <div class="fixed top-4 left-1/2 transform -translate-x-1/2 z-50 space-y-3 w-96 max-w-full">
-        <div
-          v-for="alert in alerts"
-          :key="alert.id"
-          :class="{
-            'bg-teal-100 border-teal-500': alert.type === 'success',
-            'bg-red-100 border-red-500': alert.type === 'error',
-            'bg-yellow-100 border-yellow-500': alert.type === 'warning',
-            'bg-blue-100 border-blue-500': alert.type === 'info',
-          }"
-          class="border-l-4 rounded-lg p-4 shadow-lg"
-          role="alert"
-        >
-          <div class="flex">
-            <div class="shrink-0">
-              <span
-                :class="{
-                  'bg-teal-500 text-white': alert.type === 'success',
-                  'bg-red-500 text-white': alert.type === 'error',
-                  'bg-yellow-500 text-white': alert.type === 'warning',
-                  'bg-blue-500 text-white': alert.type === 'info',
-                }"
-                class="inline-flex justify-center items-center size-8 rounded-full"
-              >
-                <svg class="shrink-0 size-4" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path v-if="alert.type === 'success'" d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/>
-                  <path v-if="alert.type === 'success'" d="m9 12 2 2 4-4"/>
-                  <path v-if="alert.type === 'error'" d="M18 6 6 18"/>
-                  <path v-if="alert.type === 'error'" d="m6 6 12 12"/>
-                  <path v-if="alert.type === 'warning'" d="m21.73 18-8-14a2 2 0 0 0-3.46 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/>
-                  <path v-if="alert.type === 'warning'" d="M12 9v4"/>
-                  <path v-if="alert.type === 'warning'" d="M12 17h.01"/>
-                  <path v-if="alert.type === 'info'" d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/>
-                  <path v-if="alert.type === 'info'" d="M12 16v-4"/>
-                  <path v-if="alert.type === 'info'" d="M12 8h.01"/>
-                </svg>
-              </span>
-            </div>
-            <div class="ms-3">
-              <h3 class="text-gray-800 font-semibold">
-                {{ alert.title || (alert.type === 'success' ? 'Succès' : alert.type === 'error' ? 'Erreur' : alert.type === 'warning' ? 'Attention' : 'Information') }}
-              </h3>
-              <p class="text-sm text-gray-700">
-                {{ alert.message }}
-              </p>
-            </div>
-            <button
-              @click="removeAlert(alert.id)"
-              class="ms-auto -mx-1.5 -my-1.5 p-1.5 inline-flex items-center justify-center rounded-lg"
-              :class="{
-                'text-teal-800 hover:bg-teal-200': alert.type === 'success',
-                'text-red-800 hover:bg-red-200': alert.type === 'error',
-                'text-yellow-800 hover:bg-yellow-200': alert.type === 'warning',
-                'text-blue-800 hover:bg-blue-200': alert.type === 'info',
-              }"
-            >
-              <span class="sr-only">Close</span>
-              <svg class="shrink-0 size-4" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M18 6 6 18"/>
-                <path d="m6 6 12 12"/>
-              </svg>
-            </button>
-          </div>
-        </div>
-      </div>
+      
 
       <div v-if="isLoading" class="text-center py-16">
         <div class="animate-spin rounded-full h-10 w-10 border-b-2 border-blue-500 mx-auto mb-3"></div>
@@ -405,7 +341,7 @@ export default {
     return {
       isLoading: true,
       transactions: [],
-      alerts: [],
+     
       showRejectionModal: false, // Keep rejection modal state
       currentRejectionDetails: null, // Keep rejection details state
       currentPage: 1,
@@ -458,14 +394,7 @@ export default {
     },
   },
   methods: {
-    addAlert(type, message, title = '') {
-      const id = Date.now();
-      this.alerts.push({ id, type, message, title });
-      setTimeout(() => this.removeAlert(id), 5000);
-    },
-    removeAlert(id) {
-      this.alerts = this.alerts.filter(alert => alert.id !== id);
-    },
+  
     async fetchHistory() {
       this.isLoading = true;
       this.transactions = [];
@@ -474,15 +403,15 @@ export default {
         if (response.data && Array.isArray(response.data)) {
           this.transactions = response.data;
           if (this.transactions.length === 0) {
-             this.addAlert('info', 'Aucune demande trouvée dans l\'historique.');
+             
           }
         } else {
           this.transactions = [];
-          this.addAlert('warning', 'Aucune donnée disponible ou format inattendu.');
+          
         }
       } catch (error) {
         console.error("Erreur lors du chargement de l'historique:", error);
-        this.addAlert('error', 'Erreur lors du chargement de l\'historique.');
+        
         this.transactions = [];
       } finally {
         this.isLoading = false;
@@ -504,7 +433,7 @@ export default {
       const fallbackFilename = `Document_${transId}_${pdfId}.zip`;
       const filename = pdfName ? `${pdfName.replace(/\.[^/.]+$/, "")}.zip` : fallbackFilename;
       const endpoint = `/api/Pdfs/${transId}/download-zip/${pdfId}`;
-      this.addAlert('info', `Préparation du téléchargement pour ${pdfName || 'document'}...`);
+     
       instance({ url: endpoint, method: "GET", responseType: "blob" })
         .then((response) => {
           if (response.status !== 200) throw new Error(`Erreur serveur: ${response.status}`);
@@ -517,17 +446,17 @@ export default {
           link.click();
           document.body.removeChild(link);
           window.URL.revokeObjectURL(url);
-          this.addAlert('success', 'Document téléchargé avec succès.');
+          
         })
         .catch((error) => {
           console.error("Erreur téléchargement document:", error);
-          this.addAlert('error', `Erreur lors du téléchargement: ${error.message}`);
+         
         });
     },
     downloadAllPdfs(transId) {
         const filename = `Transaction_${transId.substring(0,8)}_Documents.zip`;
         const endpoint = `/api/Pdfs/${transId}/download-zip`;
-        this.addAlert('info', `Préparation du téléchargement de tous les documents pour la transaction ${transId.substring(0,6)}...`);
+        
         instance({ url: endpoint, method: "GET", responseType: "blob" })
             .then((response) => {
                 if (response.status !== 200) throw new Error(`Erreur serveur: ${response.status}`);
@@ -540,11 +469,11 @@ export default {
                 link.click();
                 document.body.removeChild(link);
                 window.URL.revokeObjectURL(url);
-                this.addAlert('success', 'Tous les documents téléchargés avec succès.');
+               
             })
             .catch((error) => {
                 console.error("Erreur téléchargement tous documents:", error);
-                this.addAlert('error', `Erreur lors du téléchargement groupé: ${error.message}. Vérifiez si l'endpoint est correct.`);
+                
             });
     },
     openRejectionModal(signerInfo) {
@@ -552,7 +481,7 @@ export default {
       this.showRejectionModal = true;
     },
     viewRequestDetails(transId) {
-        this.addAlert('info', `Affichage des détails pour la demande ${transId.substring(0, 6)}...`);
+       
         // Placeholder: Add navigation logic if needed, e.g.:
         // this.$router.push({ name: 'RequestDetails', params: { id: transId } });
     },
@@ -569,7 +498,7 @@ export default {
     onToDateChange(date) {
       this.toDate = date;
       if (this.fromDate && this.toDate && this.toDate < this.fromDate) {
-        this.addAlert('error', 'La date de fin doit être postérieure à la date de début.');
+        
         this.toDate = "";
       }
       this.resetToFirstPage();

@@ -119,7 +119,7 @@ export default {
 
        
 
-         await axios.post(`https://localhost:7059/api/Authen/CreateUser?email=${this.email}`).then(()=>{
+         await axios.post(`/api/Authen/CreateUser?email=${this.email}`).then(()=>{
           this.message = "Compte initialisé avec succès ! Veuillez vérifier votre boîte de réception pour finaliser votre inscription.";
           this.messageType = 'success';
           this.email = ''; 

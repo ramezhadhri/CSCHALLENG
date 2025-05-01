@@ -35,8 +35,8 @@
          <ul class="list-disc list-inside mt-1 text-sm"> <li v-for="(err, index) in pdfLoadingErrors" :key="`loadErr-${index}`">{{ err.pdfId }}: {{ err.message }}</li> </ul>
       </div>
 
-      <div v-show="shouldShowCanvas" class=" relative flex justify-center overflow-auto bg-white p-1 mt-2  border border-gray-200 rounded-lg">
-         <canvas ref="pdfCanvas" class="shadow-md border border-gray-400 block" :class="{ 'opacity-50': currentDocument?.isRendering }" id="pdf-canvas-main">
+      <div v-show="shouldShowCanvas" class=" relative flex justify-center  bg-white  mt-2  border border-gray-200 rounded-lg">
+         <canvas ref="pdfCanvas" class="shadow-md border border-gray-400 block max-w-full" :class="{ 'opacity-50': currentDocument?.isRendering }" id="pdf-canvas-main">
            Votre navigateur ne supporte pas l'élément Canvas.
          </canvas>
          <div v-if="currentDocument?.isRendering" class="absolute inset-0 bg-gray-300 bg-opacity-50 flex items-center justify-center z-10 pointer-events-none">
@@ -190,7 +190,7 @@
 
        <div v-if="showRejectionModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50" @click.self="cancelAction">
         <div class="bg-red-50 border border-red-200 rounded-lg p-6 shadow-md max-w-md w-full">
-          <h3 class="text-lg font-semibold text-center text-red-800 mb-4">Motif du Rejet (Transaction)</h3>
+          <h3 class="text-lg font-semibold text-center text-red-800 mb-4">Motif du Rejet </h3>
           <p class="text-sm text-center text-gray-600 mb-4">Le rejet s'applique à l'ensemble de la transaction.</p>
           <div v-if="actionError" class="mb-4 bg-red-100 border border-red-300 text-red-800 p-2 rounded-md text-sm text-center"> {{ actionError }} </div>
           <div>
@@ -608,7 +608,7 @@ export default {
 
             this.isSubmitting = true; this.signatureError = null;
             try {
-                const apiUrl = `/api/Signature/${signatureIdToRemove}`;
+                const apiUrl = `/api/Signature/remove/${this.signerId}/${signatureIdToRemove}`;
                 await axios.delete(apiUrl);
                 const wasSelected = this.selectedSignatureId === signatureIdToRemove;
                 await this.fetchUserSignatures();

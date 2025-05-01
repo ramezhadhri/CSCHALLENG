@@ -1,68 +1,7 @@
 <template>
   <div class="">
     <div class="fixed top-4 left-1/2 transform -translate-x-1/2 z-50 space-y-3 w-96 max-w-full">
-  <div 
-    v-for="alert in alerts" 
-    :key="alert.id"
-    :class="{
-      'bg-teal-100 border-teal-500': alert.type === 'success',
-      'bg-red-100 border-red-500': alert.type === 'error'
-    }"
-    class="border-l-4 rounded-lg p-4 shadow-lg"
-    role="alert"
-  >
-    <div class="flex">
-      <div class="shrink-0">
-        <span 
-          :class="{
-            'bg-teal-500 text-white': alert.type === 'success',
-            'bg-red-500 text-white': alert.type === 'error'
-          }" 
-          class="inline-flex justify-center items-center size-8 rounded-full"
-        >
-          <svg 
-            class="shrink-0 size-4" 
-            xmlns="http://www.w3.org/2000/svg" 
-            width="24" 
-            height="24" 
-            viewBox="0 0 24 24" 
-            fill="none" 
-            stroke="currentColor" 
-            stroke-width="2" 
-            stroke-linecap="round" 
-            stroke-linejoin="round"
-          >
-            <path v-if="alert.type === 'success'" d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"></path>
-            <path v-if="alert.type === 'success'" d="m9 12 2 2 4-4"></path>
-            <path v-if="alert.type === 'error'" d="M18 6 6 18"></path>
-            <path v-if="alert.type === 'error'" d="m6 6 12 12"></path>
-          </svg>
-        </span>
-      </div>
-      <div class="ms-3">
-        <h3 class="text-gray-800 font-semibold">
-          {{ alert.title || (alert.type === 'success' ? 'Success' : 'Error') }}
-        </h3>
-        <p class="text-sm text-gray-700">
-          {{ alert.message }}
-        </p>
-      </div>
-      <button 
-        @click="removeAlert(alert.id)"
-        class="ms-auto -mx-1.5 -my-1.5 p-1.5 inline-flex items-center justify-center rounded-lg"
-        :class="{
-          'text-teal-800 hover:bg-teal-200': alert.type === 'success',
-          'text-red-800 hover:bg-red-200': alert.type === 'error'
-        }"
-      >
-        <span class="sr-only">Close</span>
-        <svg class="shrink-0 size-4" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M18 6 6 18"></path>
-          <path d="m6 6 12 12"></path>
-        </svg>
-      </button>
-    </div>
-  </div>
+  
 </div>
     <div class="">
       <div v-if="currentStep === 0">
@@ -774,7 +713,7 @@ export default {
       fileName: "",
       base64pdf: "",
       signataires: [{ prenom: "", nom: "", email: "", mobile: "" }],
-      alerts: [],
+     
       signatures: [],
       confirmation: false,
       positions: [{ pageNumber: 0, x: 57.59, y: 291.37 }],
@@ -795,14 +734,7 @@ export default {
     },
   },
   methods: {
-    addAlert(type, message, title = '') {
-      const id = Date.now();
-      this.alerts.push({ id, type, message, title });
-      setTimeout(() => this.removeAlert(id), 1000);
-    },
-    removeAlert(id) {
-      this.alerts = this.alerts.filter(alert => alert.id !== id);
-    },
+   
     nextStep() {
       if (this.currentStep < 3) this.currentStep++;
     },
@@ -843,9 +775,9 @@ export default {
           docBase64: doc.docBase64,
         }));
         this.transactionId = response.data.transId;
-        this.addAlert('success', 'Documents uploaded successfully');
+        
       } catch (error) {
-        this.addAlert('error', error.response?.data?.message || 'Failed to upload documents');
+       console.log(error);
       }
     },
     async goToSuiviDocument() {
@@ -890,13 +822,13 @@ export default {
           message: "Veuillez signer ce document",
           callbackUrl: ""
         }).then(()=>{
-          this.addAlert('success', 'Demande Signature request sent successfully');
+          console.log("succes")
         });
         
         
         this.$router.push("/home");
       } catch (error) {
-        this.addAlert('error', error.response?.data?.message || 'Failed to send signature request');
+        console.log(error)
       }
     },
     handleSignaturePositions(positions) {
