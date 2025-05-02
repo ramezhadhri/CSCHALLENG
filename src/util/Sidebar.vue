@@ -1,7 +1,7 @@
 <template>
   <div class="flex h-full flex-1 flex-col overflow-y-auto px-2 py-4 bg-white">
     <ul class="space-y-1">
-        <li>
+        <!-- <li>
             <router-link
                 to="/signer-existant"
                 @click="linkClicked"
@@ -11,7 +11,7 @@
               <img src="https://i.imgur.com/h6oYtI7.png" class="h-8 w-8 mx-2 flex-shrink-0" alt="Signer Icon">
               Signer
             </router-link>
-        </li>
+        </li> -->
         <li>
           <router-link
               to="/demande_signature"
@@ -23,7 +23,7 @@
             Demander signature
           </router-link>
         </li>
-         <li>
+         <!-- <li>
               <router-link
                 to="/signer"
                 @click="linkClicked"
@@ -33,7 +33,7 @@
                   <img src="https://i.imgur.com/sipjAkg.png" class="h-8 w-8 mx-2 flex-shrink-0" alt="Documents Icon">
                  Document à signer
               </router-link>
-          </li>
+          </li> -->
          <li>
             <button
                 type="button"

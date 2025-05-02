@@ -481,7 +481,7 @@ export default {
       this.showRejectionModal = true;
     },
     viewRequestDetails(transId) {
-       
+       this.$router.push(`/config/${transId}`);
         // Placeholder: Add navigation logic if needed, e.g.:
         // this.$router.push({ name: 'RequestDetails', params: { id: transId } });
     },

@@ -19,6 +19,7 @@ import Verfieremail from "../pages/verfieremail.vue";
 import SignerExistant from "../pages/signerExistant.vue";
 import Doctraité from "../components/doctraité.vue";
 import Registre from "../pages/registre.vue";
+import Chargepdfs from "../pages/chargepdfs.vue";
 
 const routes = [
    
@@ -32,7 +33,7 @@ const routes = [
           meta: { requiresAuth: true }
           },{
             path: "/demande_signature",
-            component:DemandeSignature ,
+            component:Chargepdfs ,
             meta: { requiresAuth: true }
           },{
             path: "/info",
@@ -75,7 +76,12 @@ const routes = [
         component: SignerExistant,
         props: true ,
         meta: { requiresAuth: true }
-     }
+     },{
+      path: "/config/:transID",
+      props: true ,
+      component: DemandeSignature, 
+    meta: { requiresAuth: true }
+    },
         ],
       },
       {
