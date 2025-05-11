@@ -8,13 +8,13 @@
         </RouterLink>
 
         <div class="flex items-center items-center ">
-          <div class="hidden w-auto items-center justify-between lg:flex">
+          <div class=" w-auto items-center justify-between lg:flex">
             <ul
-              class="flex flex-col rounded-lg border border-gray-100 p-2 dark:border-gray-700 md:mt-0 md:flex-row md:border-0 md:text-sm md:font-medium"
+              class="flex flex-col rounded-lg p-2 md:mt-0 md:flex-row md:border-0 md:text-sm md:font-medium"
             >
               
               <li>
-                <router-link to="/login" class="py-2 px-4 rounded-xl bg-[#3498DB] text-gray-100 flex items-center  text-lg ">Se connecter</router-link>
+                <router-link to="/login" class="py-2 px-4 rounded-xl bg-[#3498DB] text-gray-100 flex items-center  text:md llg:text-lg ">Se connecter</router-link>
               </li>
             </ul>
           </div>

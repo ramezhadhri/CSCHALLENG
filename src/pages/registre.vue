@@ -34,7 +34,7 @@
   
         <form class="mt-8 space-y-6" @submit.prevent="register" novalidate>
           <div class="space-y-4">
-            <!-- Row 1: First Name & Last Name -->
+          
             <div class="grid grid-cols-1 gap-y-4 gap-x-4 sm:grid-cols-2">
               <div>
                 <label for="first-name" class="sr-only">Prénom</label>
@@ -68,7 +68,7 @@
               </div>
             </div>
   
-            <!-- Row 2: Phone Number -->
+            
             <div>
                <label for="numero-tel" class="sr-only">Numéro de téléphone</label>
                <input
@@ -86,7 +86,7 @@
             </div>
   
   
-            <!-- Row 3: Password & Confirm Password -->
+            
             <div class="grid grid-cols-1 gap-y-4 gap-x-4 sm:grid-cols-2">
               <div>
                 <label for="password" class="sr-only">Mot de passe</label>
@@ -214,7 +214,7 @@
        
   
         try {
-           await axios.post(`/api/Authen/${encodeURIComponent(this.registrationEmail)}/Registre`, payload).then(()=>{
+           await axios.post(`/protected-resource/Authen/${encodeURIComponent(this.registrationEmail)}/Registre`, payload).then(()=>{
             this.successMessage = "Inscription réussie ! Vous allez être redirigé vers la page de connexion.";
             this.isLoading = true;
             setTimeout(() => {
@@ -232,7 +232,7 @@
   
          
         } catch (err) {
-          console.error("Error during registration:", err);
+         
           this.error = "Une erreur s'est produite lors de l'inscription.";
   
           
@@ -243,6 +243,4 @@
   };
   </script>
   
-  <style scoped>
-  /* No additional styles needed for this layout with Tailwind */
-  </style>
+  

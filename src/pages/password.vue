@@ -1,20 +1,16 @@
 <template>
-  <!-- Full screen container centering the card -->
   <div
     class="min-h-screen bg-gradient-to-br from-gray-50 via-white to-gray-100 flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8"
   >
-    <!-- Change Password Card -->
     <div
       class="max-w-2xl w-full bg-white p-6 sm:p-8 lg:p-10 rounded-xl shadow-lg space-y-8 border border-gray-200"
     >
-      <!-- Title -->
       <div class="text-center">
         <h2 class="text-2xl sm:text-3xl font-bold text-gray-800">
           Changer votre mot de passe
         </h2>
       </div>
 
-      <!-- Status Message Area -->
       <div
         v-if="statusMessage"
         :class="[
@@ -27,9 +23,7 @@
         {{ statusMessage }}
       </div>
 
-      <!-- Form -->
       <form @submit.prevent="changePassword" class="space-y-6">
-        <!-- Current Password Field -->
         <div>
           <label
             for="current-password"
@@ -55,11 +49,9 @@
           </div>
         </div>
 
-        <!-- Grid for New Password and Confirmation -->
         <div
           class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-6 border-t border-gray-200 pt-6"
         >
-          <!-- New Password Column -->
           <div class="space-y-3">
             <label
               for="new-password"
@@ -77,7 +69,6 @@
               placeholder="••••••••"
             />
 
-            <!-- Strength Meter -->
             <div>
               <div class="flex mt-2 -mx-1">
                 <div
@@ -98,7 +89,6 @@
               </div>
             </div>
 
-            <!-- Criteria List -->
             <div>
               <h4 class="mt-2 mb-1 text-xs font-semibold text-gray-700">
                 Le mot de passe doit contenir:
@@ -145,9 +135,7 @@
               </ul>
             </div>
           </div>
-          
 
-          <!-- Confirm Password Column -->
           <div class="space-y-3">
             <label
               for="confirm-password"
@@ -170,7 +158,6 @@
           </div>
         </div>
 
-        <!-- Submit Button -->
         <div class="pt-4">
           <button
             type="submit"
@@ -186,7 +173,6 @@
               class="absolute left-0 inset-y-0 flex items-center pl-3"
               v-if="isLoading"
             >
-              <!-- Loading Spinner -->
               <svg
                 class="h-5 w-5 text-gray-100 animate-spin"
                 xmlns="http://www.w3.org/2000/svg"
@@ -214,26 +200,24 @@
         </div>
       </form>
     </div>
-    <!-- End Card -->
   </div>
-  <!-- End Full screen container -->
 </template>
 
 <script>
-import axios from "../util/axios"; // Import axios
+import instance from "../util/axios";
 
 export default {
   name: "Password",
   data() {
     return {
-      currentPassword: "", // Added field for current password
-      password: "", // New password
+      currentPassword: "",
+      password: "",
       confirmPassword: "",
-      errorMessage: "", // Confirmation error message
+      errorMessage: "",
       strengthLevel: 0,
-      isLoading: false, // Loading state for API call
-      statusMessage: "", // API response message (success/error)
-      statusType: "error", // 'success' or 'error'
+      isLoading: false,
+      statusMessage: "",
+      statusType: "error",
       passwordMeetsCriteria: {
         minLength: false,
         lowercase: false,
@@ -242,7 +226,6 @@ export default {
         specialCharacters: false,
       },
       criteriaText: {
-        // Adjusted text slightly
         minLength: "Minimum 8 caractères.",
         lowercase: "Contient des minuscules (a-z).",
         uppercase: "Contient des majuscules (A-Z).",
@@ -261,7 +244,6 @@ export default {
         { text: "Fort", color: "text-blue-500" },
         { text: "Très Fort", color: "text-green-600" },
       ];
-      // Ensure index doesn't go below 0
       const levelIndex = Math.max(
         0,
         Math.min(this.strengthLevel, levels.length - 1)
@@ -270,25 +252,22 @@ export default {
     },
     segments() {
       const colors = [
-        "bg-gray-200", // Level 0
-        "bg-red-400", // Level 1
-        "bg-orange-400", // Level 2
-        "bg-yellow-400", // Level 3
-        "bg-blue-400", // Level 4
-        "bg-green-500", // Level 5
+        "bg-gray-200",
+        "bg-red-400",
+        "bg-orange-400",
+        "bg-yellow-400",
+        "bg-blue-400",
+        "bg-green-500",
       ];
       return Array(5)
         .fill(null)
         .map((_, index) => {
-          // Assign color based on strength, gray if below current index strength
           const isActive = index < this.strengthLevel;
           const colorClass = isActive ? colors[this.strengthLevel] : colors[0];
-          return { class: colorClass + " opacity-100" }; // Added opacity for consistency
+          return { class: colorClass + " opacity-100" };
         });
     },
     isPasswordStrongEnough() {
-      // Define "strong enough": maybe level 3+ (Medium or better)
-      // Adjust this threshold as needed
       return (
         this.strengthLevel >= 3 &&
         Object.values(this.passwordMeetsCriteria).every((status) => status)
@@ -319,7 +298,6 @@ export default {
     },
     checkPasswordStrength() {
       const pwd = this.password;
-      // Reset strength if password is empty
       if (!pwd) {
         this.strengthLevel = 0;
         this.passwordMeetsCriteria = {
@@ -329,7 +307,7 @@ export default {
           numbers: false,
           specialCharacters: false,
         };
-        this.validatePassword(); // Also revalidate confirmation
+        this.validatePassword();
         return;
       }
 
@@ -338,29 +316,25 @@ export default {
         lowercase: /[a-z]/.test(pwd),
         uppercase: /[A-Z]/.test(pwd),
         numbers: /[0-9]/.test(pwd),
-        specialCharacters: /[!@#$%^&*(),.?":{}|<>]/.test(pwd), // Example common special chars
+        specialCharacters: /[!@#$%^&*(),.?":{}|<>]/.test(pwd),
       };
-      // Strength based on criteria met (0 to 5)
       this.strengthLevel = Object.values(this.passwordMeetsCriteria).filter(
         Boolean
       ).length;
 
-      // Automatically validate confirmation when new password changes
       this.validatePassword();
     },
     validatePassword() {
-      // Only show error if confirmation field has content and doesn't match
       if (this.confirmPassword && this.password !== this.confirmPassword) {
         this.errorMessage = "Les mots de passe ne correspondent pas.";
       } else {
-        this.errorMessage = ""; // Clear error if they match or confirm field is empty
+        this.errorMessage = "";
       }
     },
     async changePassword() {
-      this.statusMessage = ""; // Clear previous status
+      this.statusMessage = "";
       this.isLoading = true;
 
-      // Client-side validation
       if (!this.currentPassword) {
         this.statusMessage = "Veuillez entrer votre mot de passe actuel.";
         this.statusType = "error";
@@ -378,39 +352,26 @@ export default {
       const dataToSend = {
         currentPassword: this.currentPassword,
         newPassword: this.password,
-        confirmPassword: this.confirmPassword, // Optional: API might require confirmation too
       };
 
-      console.log("Sending password change request with:", {
-        currentPassword: "***",
-        newPassword: "***",
-      }); // Don't log actual passwords
 
       try {
-        // ** API CALL Placeholder **
-        // Replace '/api/User/change-password' with your actual endpoint
-        // The backend should validate the currentPassword and then update if valid
-        const response = await axios.post(
-          "/api/User/change-password",
+        const response = await instance.post(
+          "/api/User/ChangePasword",
           dataToSend
         );
 
-        console.log("Password change response:", response);
 
-        // Check for successful API response (e.g., 200 OK or 204 No Content)
         if (response.status === 200 || response.status === 204) {
           this.statusMessage = "Votre mot de passe a été modifié avec succès.";
           this.statusType = "success";
-          this.resetForm(); // Clear the form fields
+          this.resetForm();
         } else {
-          // Handle unexpected success status
           throw new Error(`Statut inattendu de l'API: ${response.status}`);
         }
       } catch (error) {
-        console.error("Error changing password:", error);
         this.statusType = "error";
         if (error.response) {
-          // Handle API errors (e.g., 400 Bad Request for wrong current password, 401 Unauthorized, 500 Server Error)
           if (error.response.status === 400) {
             this.statusMessage = `Échec de la modification: ${
               error.response.data?.message ||
@@ -418,7 +379,6 @@ export default {
             }`;
           } else if (error.response.status === 401) {
             this.statusMessage = "Non autorisé. Veuillez vous reconnecter.";
-            // Handle potential logout/redirect here
           } else {
             this.statusMessage = `Erreur serveur (${error.response.status}). Impossible de modifier le mot de passe.`;
           }
@@ -429,7 +389,7 @@ export default {
           this.statusMessage = "Une erreur technique est survenue.";
         }
       } finally {
-        this.isLoading = false; // Stop loading indicator
+        this.isLoading = false;
       }
     },
   },
@@ -437,11 +397,9 @@ export default {
 </script>
 
 <style scoped>
-/* Base input styles */
 .form-input {
   @apply block w-full py-2.5 sm:py-3 px-4 border border-gray-300 rounded-md text-sm shadow-sm placeholder-gray-400;
   @apply focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-[#3498DB] focus:border-[#3498DB];
   @apply transition duration-150 ease-in-out;
 }
-/* Minor style overrides if necessary */
 </style>

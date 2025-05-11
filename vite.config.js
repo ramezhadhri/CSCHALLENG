@@ -1,38 +1,37 @@
+
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
-import { VitePWA } from 'vite-plugin-pwa'
+import { fileURLToPath, URL } from 'node:url'
 
 export default defineConfig({
   plugins: [
-    vue(),
-    VitePWA({
-      registerType: 'autoUpdate',
-      manifest: {
-        name: 'NeoSign Platefoem',
-        short_name: 'NeoSign',
-        start_url: '/NeoSign',
-        display: 'standalone',
-        background_color: '#ffffff',
-        theme_color: '#42b883',
-        icons: [
-          {
-            src: 'pwa-192x192.png',
-            sizes: '192x192',
-            type: 'image/png'
-          },
-          {
-            src: 'pwa-512x512.png',
-            sizes: '512x512',
-            type: 'image/png'
-          },
-          {
-            src: 'pwa-512x512.png',
-            sizes: '512x512',
-            type: 'image/png',
-            purpose: 'any maskable'
-          }
-        ]
+    vue()
+  ],
+
+  resolve: {
+    alias: {
+      '@': fileURLToPath(new URL('./src', import.meta.url))
+    }
+  },
+
+ 
+  base: '/NeoSign/Front/',
+
+  server: {
+   
+    https: true,
+     
+  },
+
+  build: {
+    outDir: 'dist', 
+    rollupOptions: {
+      output: {
+        
+        entryFileNames: `assets/[name]-[hash].js`,
+        chunkFileNames: `assets/[name]-[hash].js`,
+        assetFileNames: `assets/[name]-[hash].[ext]`
       }
-    })
-  ]
+    }
+  }
 })

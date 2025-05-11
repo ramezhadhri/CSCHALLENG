@@ -2,7 +2,9 @@
 import axios from "axios";
 
 const instance = axios.create({
-  baseURL: "http://192.168.1.15:7059",
+  //baseURL: "https://localhost:7059",
+  baseURL: "https://neosign-dev.elisecloud.tn/NeoSign",
+
  
   
 });

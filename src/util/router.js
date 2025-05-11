@@ -7,7 +7,7 @@ import Informations from "../pages/informations.vue";
 import Password from "../pages/password.vue";
 import Signature from "../pages/signature.vue";
 import Digigo from "../pages/digigo.vue";
-import Signer from "../pages/signer.vue";
+
 import ViewDocument from "../components/viewDocument.vue";
 import Document from "../components/document.vue";
 import Welcomepage from "../pages/Welcomepage.vue";
@@ -16,10 +16,13 @@ import Login from "../pages/login.vue";
 import Contactus from "../pages/contactus.vue";
 import Forgotpassword from "../pages/forgotpassword.vue";
 import Verfieremail from "../pages/verfieremail.vue";
-import SignerExistant from "../pages/signerExistant.vue";
+
 import Doctraité from "../components/doctraité.vue";
 import Registre from "../pages/registre.vue";
 import Chargepdfs from "../pages/chargepdfs.vue";
+import Signaturepositions from "../pages/signaturepositions.vue";
+import SuccessPage from "../pages/SuccessPage.vue";
+import SignatureFailure from "../pages/SignatureFailure.vue";
 
 const routes = [
    
@@ -53,10 +56,6 @@ const routes = [
             component:Digigo ,
            meta: { requiresAuth: true }
           },{
-            path: "/signer",
-            component:Signer ,
-            meta: { requiresAuth: true }
-          },{
             path: '/document/:id',
             component: Document,
             props: true ,
@@ -72,11 +71,6 @@ const routes = [
           props: true ,
           meta: { requiresAuth: true }
        },{
-        path: '/signer-existant',
-        component: SignerExistant,
-        props: true ,
-        meta: { requiresAuth: true }
-     },{
       path: "/config/:transID",
       props: true ,
       component: DemandeSignature, 
@@ -108,12 +102,24 @@ const routes = [
         path: '/sign/Demande/:nextSigner/trans/:uuid',
         component: ViewDocument,
         
-     }
+     },{
+      path: '/config/positions/:puuid/trans/:transid',
+      component: Signaturepositions,
+      
+   },{
+    path: '/terminate',
+    component: SuccessPage,
+    
+ },{
+  path: '/Status/Failed',
+  component: SignatureFailure,
+  
+}
       
  
 ];
 const router = createRouter({
-  history: createWebHistory(),
+  history: createWebHistory("/NeoSign/Front/"),
   routes,
 });
 router.beforeEach((to, from, next) => {

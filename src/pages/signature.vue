@@ -4,7 +4,6 @@
   </div>
   <div class="w-full max-w-xl mx-auto border border-gray-300 px-4 sm:px-8 py-6 sm:py-8 rounded-lg shadow-md">
 
-    
     <div v-if="signatureData.length > 0" class="mb-6">
        <h2 class="text-lg font-semibold text-center mb-4">
          Mes signatures enregistrées ({{ signatureData.length }}/3)
@@ -12,7 +11,7 @@
        <div class="grid grid-cols-3 gap-3 sm:gap-4">
          <div
             v-for="(signature, index) in signatureData"
-            :key="index"
+            :key="signature.id"
             class="col-span-1 relative border border-gray-300 border-dashed rounded-lg aspect-video flex items-center justify-center p-1 bg-white"
           >
             <button
@@ -23,7 +22,7 @@
              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="size-3 sm:size-4"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" /></svg>
             </button>
             <img
-              :src="signature"
+              :src="signature.dataUrl"
               alt="Signature Preview"
               class="h-full w-full object-contain"
             />
@@ -31,10 +30,8 @@
        </div>
     </div>
 
-   
     <hr v-if="signatureData.length > 0 && signatureData.length < 3" class="my-6 border-gray-300">
 
-   
      <div v-if="showDrawingPad" class="mb-4">
          <h2 class="text-lg font-semibold mb-3 text-center">Dessinez votre signature ci-dessous :</h2>
         <canvas
@@ -57,12 +54,10 @@
          </div>
      </div>
 
-   
     <div v-if="!showDrawingPad && signatureData.length < 3" class="col-span-12">
        <h2 class="text-lg font-semibold text-center mb-4">Ajouter une nouvelle signature</h2>
       <div class="flex items-center justify-center w-full flex-col sm:flex-row gap-4">
 
-        
           <button
             @click="activateDrawingPad"
              class="flex-1 w-full sm:w-auto flex flex-col items-center justify-center min-h-[12rem] sm:min-h-[16rem] border-2 border-blue-400 border-dashed rounded-lg cursor-pointer bg-blue-50 hover:bg-blue-100 transition-colors duration-150 text-blue-700 p-4 text-center"
@@ -72,7 +67,6 @@
               <p class="text-xs sm:text-sm text-gray-600">Créer avec la souris/doigt</p>
           </button>
 
-       
         <label
           for="dropzone-file"
            class="flex-1 w-full sm:w-auto flex flex-col items-center justify-center min-h-[12rem] sm:min-h-[16rem] border-2 border-gray-300 border-dashed rounded-lg cursor-pointer bg-gray-50 hover:bg-gray-100 transition-colors duration-150 p-4 text-center"
@@ -88,7 +82,6 @@
       </div>
     </div>
 
-  
      <div v-if="!showDrawingPad && signatureData.length >= 3" class="text-center text-gray-600 mt-6">
         Vous avez atteint le nombre maximum de 3 signatures enregistrées.
      </div>
@@ -97,28 +90,26 @@
 </template>
 
 <script>
-import axios from 'axios'; 
-import instance from '../util/axios';
+import axios from '../util/axios';
 import SignaturePad from 'signature_pad';
-import { nextTick } from 'vue'; 
+import { nextTick } from 'vue';
+import { jwtDecode } from "jwt-decode";
 
 export default {
-  name: 'Signatures', 
+  name: 'Signatures',
   data() {
     return {
-     
-      signatureData: [], 
-      showDrawingPad: false, 
-      signaturePadInstance: null, 
-      isDrawingPadEmpty: true, 
-      
-      canvasWidth: 400, 
+      signatureData: [],
+      showDrawingPad: false,
+      signaturePadInstance: null,
+      isDrawingPadEmpty: true,
+      userId: null,
+      canvasWidth: 400,
       canvasHeight: 200,
     };
   },
   mounted() {
     this.getSignatures();
-    
     window.addEventListener('resize', this.resizeCanvas);
   },
   beforeUnmount() {
@@ -128,61 +119,86 @@ export default {
     window.removeEventListener('resize', this.resizeCanvas);
   },
   methods: {
+    getUserIdFromToken() {
+      try {
+        const token = localStorage.getItem("authToken");
+        if (token) {
+          const decoded = jwtDecode(token);
+          this.userId = decoded["http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier"];
+          if (this.userId) {
+            return true;
+          } else {
+            return false;
+          }
+        } else {
+          return false;
+        }
+      } catch (error) {
+        this.userId = null;
+        return false;
+      }
+    },
+
     async getSignatures() {
+        if (!this.userId) {
+            if (!this.getUserIdFromToken()) {
+                 return;
+            }
+        }
+
         try {
-            const res = await instance.get("/api/Signature/getsignatures");
+            const res = await axios.get(`/protected-resource/Signature/getsignatures/${this.userId}`);
             this.signatureData = res.data.map(signature => {
-                
+                if (!signature.signatureId || !signature.signatureBase) {
+                    return null;
+                }
                 const extension = signature.sigExtension?.toLowerCase() || 'png';
                 let prefix = `data:image/${extension};base64,`;
-               
                 if (extension === 'svg') {
                      prefix = `data:image/svg+xml;base64,`;
                 }
-                return prefix + signature.signatureBase;
-            });
-            console.log("Signatures fetched successfully:", this.signatureData.length);
+                return {
+                    id: signature.signatureId,
+                    dataUrl: prefix + signature.signatureBase
+                };
+            }).filter(Boolean);
+
         } catch (error) {
-            console.error("Error fetching signatures:", error.response?.data || error.message);
-             alert("Impossible de charger les signatures enregistrées.");
+            if (error.response?.status === 401) {
+               
+            }
         }
     },
 
     initializeSignaturePad() {
        nextTick(() => {
            const canvas = this.$refs.signaturePadCanvas;
-           if (!canvas) { console.error("Signature pad canvas ref not found!"); return; }
-
+           if (!canvas) { return; }
            if (this.signaturePadInstance) { this.signaturePadInstance.off(); }
-
-           
-            this.setCanvasDimensions(canvas); 
-
+           this.setCanvasDimensions(canvas);
            this.signaturePadInstance = new SignaturePad(canvas, {
-                backgroundColor: 'rgb(255, 255, 255)',
-                penColor: 'rgb(0, 0, 0)'
+              backgroundColor: 'rgb(255, 255, 255)',
+              penColor: 'rgb(0, 0, 0)',
+              minWidth: 2,
+              maxWidth: 4
             });
-           
-            this.signaturePadInstance.clear();
-
-             this.signaturePadInstance.addEventListener("beginStroke", () => { this.isDrawingPadEmpty = false; });
-            this.isDrawingPadEmpty = true;
-             console.log("SignaturePad Initialized");
+           this.signaturePadInstance.clear();
+           this.isDrawingPadEmpty = true;
+           this.signaturePadInstance.addEventListener("beginStroke", () => { this.isDrawingPadEmpty = false; });
        });
     },
 
-   
     setCanvasDimensions(canvas) {
          if (!canvas) return;
-
-        
-         const parentWidth = canvas.parentElement.clientWidth > 0 ? canvas.parentElement.clientWidth - 10 : this.canvasWidth; // Subtract padding/border
-         const logicalWidth = Math.min(parentWidth, 600); 
-         const logicalHeight = Math.round(logicalWidth / 2); 
-
+         const parentElement = canvas.parentElement;
+         let parentWidth = this.canvasWidth;
+         if (parentElement && parentElement.clientWidth > 0) {
+              parentWidth = parentElement.clientWidth - 1;
+         }
+         const logicalWidth = Math.min(parentWidth, 600);
+         const logicalHeight = Math.round(logicalWidth / 2);
          this.canvasWidth = logicalWidth;
          this.canvasHeight = logicalHeight;
-
          const ratio = Math.max(window.devicePixelRatio || 1, 1);
          canvas.width = this.canvasWidth * ratio;
          canvas.height = this.canvasHeight * ratio;
@@ -195,109 +211,161 @@ export default {
          if (!this.signaturePadInstance || !this.showDrawingPad) return;
          const canvas = this.$refs.signaturePadCanvas;
          if (!canvas) return;
-
-         console.log("Resizing canvas...");
-         
-         const data = this.signaturePadInstance.toDataURL();
-         this.setCanvasDimensions(canvas); 
-         this.signaturePadInstance.clear(); 
-         this.isDrawingPadEmpty = this.signaturePadInstance.isEmpty();
-         console.log("Canvas Resized & Cleared");
+         const data = this.signaturePadInstance.isEmpty() ? null : this.signaturePadInstance.toDataURL();
+         this.setCanvasDimensions(canvas);
+         this.signaturePadInstance.clear();
+         if (data) {
+             const img = new Image();
+             img.onload = () => {
+                canvas.getContext('2d').drawImage(img, 0, 0);
+                this.isDrawingPadEmpty = false;
+             };
+             img.onerror = () => {
+                 this.isDrawingPadEmpty = true;
+             }
+             img.src = data;
+         } else {
+             this.isDrawingPadEmpty = true;
+         }
     },
 
-
     activateDrawingPad() {
-        if (this.signatureData.length >= 3) { alert("Maximum de 3 signatures atteint."); return; }
+        if (this.signatureData.length >= 3) {
+             return;
+        }
         this.showDrawingPad = true;
         this.initializeSignaturePad();
     },
 
     cancelDrawing() {
         this.showDrawingPad = false;
-        if(this.signaturePadInstance) { this.signaturePadInstance.off(); this.signaturePadInstance = null; }
+        if(this.signaturePadInstance) {
+             this.signaturePadInstance.off();
+             this.signaturePadInstance = null;
+        }
     },
 
     clearSignaturePad() {
-      if (this.signaturePadInstance) { this.signaturePadInstance.clear(); this.isDrawingPadEmpty = true; }
+      if (this.signaturePadInstance) {
+           this.signaturePadInstance.clear();
+           this.isDrawingPadEmpty = true;
+        }
     },
 
     async saveDrawnSignature() {
-      if (!this.signaturePadInstance || this.signaturePadInstance.isEmpty()) { alert("Veuillez dessiner votre signature."); return; }
-      if (this.signatureData.length >= 3) { alert("Maximum de 3 signatures atteint."); return; }
+      if (!this.signaturePadInstance || this.signaturePadInstance.isEmpty()) {
+         return;
+        }
+      if (this.signatureData.length >= 3) {
+         return;
+      }
+      if (!this.userId && !this.getUserIdFromToken()) {
+            return;
+      }
 
       try {
-       
-        const base64DataURL = this.signaturePadInstance.toDataURL(); 
+        const base64DataURL = this.signaturePadInstance.toDataURL("image/png");
         const base64String = base64DataURL.split(',')[1];
 
-        await instance.post("/api/Signature/AddSignature", {
+        await axios.post(`/protected-resource/Signature/AddSignature/${this.userId}`, {
             sigBase64: base64String,
             signatureType: "Dessinee",
             sigExtension: "png"
         });
 
-        console.log("Drawn signature sent.");
-        this.signaturePadInstance.clear(); this.isDrawingPadEmpty = true; this.showDrawingPad = false;
-        await this.getSignatures(); 
+        this.signaturePadInstance.clear();
+        this.isDrawingPadEmpty = true;
+        this.showDrawingPad = false;
+        this.signaturePadInstance.off();
+        this.signaturePadInstance = null;
+
+        await this.getSignatures();
 
       } catch (error) {
-        console.error("Error saving drawn signature:", error.response?.data || error.message);
-        alert("Erreur sauvegarde signature dessinée.");
+        
       }
     },
 
-    async handleFileUpload(event) { 
+    async handleFileUpload(event) {
         const file = event.target.files[0];
         if (!file) return;
 
-        if (this.signatureData.length >= 3) { alert("Maximum 3 signatures."); event.target.value = null; return; }
-        const validTypes = ["image/png", "image/jpeg", "image/jpg", "image/svg+xml"];
-        if (!validTypes.includes(file.type)) { alert("Type invalide (PNG, JPG, SVG)."); event.target.value = null; return; }
+        if (this.signatureData.length >= 3) {
+             event.target.value = null;
+             return;
+        }
 
-       
+        const validTypes = ["image/png", "image/jpeg", "image/jpg", "image/svg+xml"];
+        if (!validTypes.includes(file.type)) {
+             event.target.value = null;
+             return;
+        }
+
+        if (!this.userId && !this.getUserIdFromToken()) {
+            event.target.value = null;
+            return;
+        }
 
         const reader = new FileReader();
         reader.onload = async () => {
             try {
                 const base64DataURL = reader.result;
                 const base64String = base64DataURL.split(',')[1];
-                const extension = file.name.split('.').pop().toLowerCase();
+                const extension = file.name.split('.').pop()?.toLowerCase() || 'png';
 
-                await instance.post("/api/Signature/AddSignature", {
+                await axios.post(`/protected-resource/Signature/AddSignature/${this.userId}`, {
                     sigBase64: base64String,
-                    signatureType: `Upload ${extension.toUpperCase()}`,
+                    signatureType: `Upload`,
                     sigExtension: extension
                 });
-                console.log("Uploaded signature added.");
-                await this.getSignatures(); // Refresh
+
+                await this.getSignatures();
+
             } catch (error) {
-                 console.error("Error adding uploaded signature:", error.response?.data || error.message);
-                 alert("Erreur ajout signature téléchargée.");
-            } finally { event.target.value = null; }
+                 
+            } finally {
+                 event.target.value = null;
+            }
         };
-         reader.onerror = (error) => { console.error("FileReader error:", error); alert("Erreur lecture fichier."); event.target.value = null; }
+        reader.onerror = (error) => {
+            event.target.value = null;
+        }
         reader.readAsDataURL(file);
     },
 
     async removeSignature(indexToRemove) {
-     
+        const signatureToDelete = this.signatureData[indexToRemove];
+        if (!signatureToDelete?.id) {
+            return;
+        }
+
+        const signatureId = signatureToDelete.id;
+
+       
+
+        try {
+            await axios.delete(`/protected-resource/Signature/remove/${this.userId}/${signatureId}`);
+            await this.getSignatures();
+        } catch (error) {
+            
+        }
     },
   },
 };
 </script>
 
 <style scoped>
-
 .aspect-video {
   aspect-ratio: 16 / 9;
 }
-.text-xxs { font-size: 0.65rem; line-height: 0.9rem; }
-
-
 canvas[ref="signaturePadCanvas"] {
   cursor: crosshair;
-  
-   max-width: 100%; 
-   height: auto; 
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 </style>

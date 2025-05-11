@@ -46,8 +46,8 @@ export default {
         const encodedEmail = encodeURIComponent(email);
 const encodedToken = encodeURIComponent(token);
 
-        const response = await axios.get(
-          `http://192.168.1.15:7059/api/Authen/ConfirmEmail?email=${encodedEmail}&token=${encodedToken}`
+        const response = await instance.get(
+          `/protected-resource/Authen/ConfirmEmail?email=${encodedEmail}&token=${encodedToken}`
         );
 
         if (response.status === 200 ) {

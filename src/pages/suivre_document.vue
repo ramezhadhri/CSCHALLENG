@@ -293,7 +293,7 @@
       </div>
     </div>
 
-    <!-- Download Modal Removed as per request -->
+ 
 
     <div v-if="showRejectionModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-60 p-4" @click.self="showRejectionModal = false">
       <div class="bg-white rounded-lg shadow-xl w-full max-w-md" role="dialog" aria-modal="true" aria-labelledby="rejection-modal-title">
@@ -399,7 +399,7 @@ export default {
       this.isLoading = true;
       this.transactions = [];
       try {
-        const response = await instance.get("/api/Transaction/GetTransactions");
+        const response = await instance.get("/protected-resource/Transaction/GetTransactions");
         if (response.data && Array.isArray(response.data)) {
           this.transactions = response.data;
           if (this.transactions.length === 0) {
@@ -432,7 +432,7 @@ export default {
     downloadDocument(transId, pdfId, pdfName) {
       const fallbackFilename = `Document_${transId}_${pdfId}.zip`;
       const filename = pdfName ? `${pdfName.replace(/\.[^/.]+$/, "")}.zip` : fallbackFilename;
-      const endpoint = `/api/Pdfs/${transId}/download-zip/${pdfId}`;
+      const endpoint = `/protected-resource/Pdfs/${transId}/download-zip/${pdfId}`;
      
       instance({ url: endpoint, method: "GET", responseType: "blob" })
         .then((response) => {
@@ -455,7 +455,7 @@ export default {
     },
     downloadAllPdfs(transId) {
         const filename = `Transaction_${transId.substring(0,8)}_Documents.zip`;
-        const endpoint = `/api/Pdfs/${transId}/download-zip`;
+        const endpoint = `/protected-resource/Pdfs/${transId}/download-zip`;
         
         instance({ url: endpoint, method: "GET", responseType: "blob" })
             .then((response) => {
@@ -482,8 +482,7 @@ export default {
     },
     viewRequestDetails(transId) {
        this.$router.push(`/config/${transId}`);
-        // Placeholder: Add navigation logic if needed, e.g.:
-        // this.$router.push({ name: 'RequestDetails', params: { id: transId } });
+        
     },
     goToPreviousPage() {
       if (this.currentPage > 1) this.currentPage--;
@@ -551,7 +550,7 @@ export default {
     },
     getRequestTitle(transaction) {
       if (transaction.pdfs && transaction.pdfs.length === 1) {
-        return transaction.pdfs[0].name || `Demande ${transaction.transId.substring(0, 6)}`;
+        return `Demande  (${transaction.pdfs.length} docs)`;
       }
       if (transaction.pdfs && transaction.pdfs.length > 1) {
         return `Demande groupée (${transaction.pdfs.length} docs)`;
@@ -570,7 +569,7 @@ export default {
       const email = this.getSignerEmail(signerInfo);
       return `${name} (${email})`;
     },
-    // canDownloadAttestation removed as it's no longer used
+   
     onAccordionEnter(el, done) {
         el.style.height = '0';
         el.style.overflow = 'hidden';
@@ -578,7 +577,7 @@ export default {
             el.style.height = el.scrollHeight + 'px';
             el.style.transition = 'height 0.3s ease-in-out';
             el.addEventListener('transitionend', () => {
-              el.style.height = ''; // Reset height after transition
+              el.style.height = ''; 
               done();
             }, { once: true });
         });
@@ -623,7 +622,7 @@ select:focus {
   @apply py-2 px-4 rounded-md text-sm font-medium bg-blue-600 text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors duration-150;
 }
 .accordion-content {
- /* Height transition is handled by JS hooks */
+
 }
 .whitespace-pre-wrap {
   white-space: pre-wrap;
