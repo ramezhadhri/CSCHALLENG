@@ -3,19 +3,19 @@ import axios from "axios";
 
 const instance = axios.create({
   //baseURL: "https://localhost:7059",
-  baseURL: "https://neosign-dev.elisecloud.tn/NeoSign",
+  baseURL: "https://neosign-dev.elisecloud.tn/NeoSignBack",
 
  
   
 });
 instance.interceptors.request.use((config) => {
   const token = localStorage.getItem("authToken");
-  console.log("Token from localStorage:", token);
+  
   
   if (token) {
-    console.log("Adding Authorization header");
+    
     config.headers.Authorization = `Bearer ${token}`;
-    console.log("Final headers:", config.headers);
+    
   }
   return config;
 });

@@ -342,8 +342,8 @@ export default {
       isLoading: true,
       transactions: [],
      
-      showRejectionModal: false, // Keep rejection modal state
-      currentRejectionDetails: null, // Keep rejection details state
+      showRejectionModal: false,
+      currentRejectionDetails: null, 
       currentPage: 1,
       itemsParPage: 9,
       fromDate: null,

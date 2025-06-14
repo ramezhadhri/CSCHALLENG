@@ -15,7 +15,8 @@ export default defineConfig({
   },
 
  
-  base: '/NeoSign/Front/',
+  base: '/NeoSign/',
+
 
   server: {
    

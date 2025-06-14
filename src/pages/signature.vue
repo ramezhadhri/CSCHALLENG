@@ -344,8 +344,11 @@ export default {
        
 
         try {
-            await axios.delete(`/protected-resource/Signature/remove/${this.userId}/${signatureId}`);
-            await this.getSignatures();
+            await axios.delete(`/protected-resource/Signature/remove/${this.userId}/${signatureId}`).then(()=>{
+               this.getSignatures();
+              window.location.reload();
+            });
+           
         } catch (error) {
             
         }

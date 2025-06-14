@@ -18,7 +18,7 @@
        <NavModal v-if="isNavModalOpen" :is-open="isNavModalOpen" @close="closeNavModal" class="z-50"/>
 
        <main class="relative z-10 flex-1 overflow-y-auto bg-gray-50 lg:ml-64">
-          <div class="p-4 sm:p-6 lg:p-8">
+          <div class="">
               <router-view v-slot="{ Component, route }">
                  <component :is="Component" :key="route.fullPath" />
               </router-view>

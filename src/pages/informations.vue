@@ -1,9 +1,6 @@
 <template>
   <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-    <h1 class="text-center text-3xl font-bold text-gray-800 mb-10">
-      Mes informations personnelles
-    </h1>
-
+    <!-- Titre déplacé à l'intérieur de la div principale ci-dessous -->
     <div v-if="isFetching" class="text-center py-10">
       <svg class="animate-spin h-8 w-8 text-[#3498DB] mx-auto" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
@@ -13,6 +10,10 @@
     </div>
 
     <div v-else class="bg-white p-6 sm:p-8 rounded-xl shadow-md border border-gray-200">
+      <h1 class="text-center text-3xl font-bold text-gray-800 mb-8"> 
+        Mes informations personnelles
+      </h1>
+
       <form @submit.prevent="saveChanges">
 
         <div v-if="statusMessage" :class="['mb-6 text-sm text-center p-3 rounded-md border', statusType === 'success' ? 'bg-green-50 text-green-700 border-green-200' : 'bg-red-50 text-red-700 border-red-200']">
@@ -122,8 +123,8 @@
 </template>
 
 <script>
-import instance from "../util/axios";
-import axios from "../util/axios";
+// import instance from "../util/axios"; // Supposons que c'est votre instance principale si utilisée ailleurs
+import instance from "../util/axios"; // Utilisez ceci si c'est l'instance configurée avec le token
 
 export default {
   name: "Information",
@@ -165,7 +166,7 @@ export default {
         this.statusMessage = '';
         this.statusType = '';
         try {
-            const response = await axios.get('/protected-resource/User');
+            const response = await instance.get('/protected-resource/User');
             if (response.data) {
                 const fetchedData = {
                     prenom: response.data.firstName || '',
@@ -203,7 +204,9 @@ export default {
         this.isEditing = true;
          this.$nextTick(() => {
              const firstInput = this.$el.querySelector('input:not([disabled]):not([readonly])');
-             firstInput?.focus();
+             if (firstInput) {
+                firstInput.focus();
+             }
          });
       }
     },
@@ -232,20 +235,27 @@ export default {
       };
 
       try {
+          // Utilisez 'axios' ici si c'est votre instance configurée, sinon 'instance'
           const response = await instance.put('/protected-resource/User/updateuser', payload);
-          if (response.status === 200 || response.status === 204) {
+          if (response.status === 200 || response.status === 204 || (response.data && response.data.success === true)) {
               this.isEditing = false;
               this.originalData = { ...this.formData };
-              this.statusMessage = 'Informations mises à jour avec succès !';
+              this.statusMessage = response.data?.message || 'Informations mises à jour avec succès !';
               this.statusType = 'success';
           } else {
-              throw new Error(`API returned unexpected success status: ${response.status}`);
+              throw new Error(response.data?.message || `API returned unexpected success status: ${response.status}`);
           }
 
        } catch (error) {
           this.statusMessage = "Échec de la mise à jour des informations.";
           if (error.response) {
-               this.statusMessage += ` Erreur ${error.response.status}: ${error.response.data?.message || error.response.data || 'Veuillez vérifier vos données.'}`;
+               this.statusMessage += ` Erreur ${error.response.status}: ${error.response.data?.message || error.response.data?.title || error.response.data || 'Veuillez vérifier vos données.'}`;
+                 if (error.response.status === 400 && error.response.data && typeof error.response.data === 'object' && error.response.data.errors) {
+                    const firstErrorKey = Object.keys(error.response.data.errors)[0];
+                    if (firstErrorKey && error.response.data.errors[firstErrorKey].length > 0) {
+                        this.statusMessage = error.response.data.errors[firstErrorKey][0];
+                    }
+                }
           } else if (error.request) {
                this.statusMessage += " Aucune réponse du serveur.";
           } else {
@@ -282,6 +292,6 @@ export default {
 input[type="tel"]:focus {
     outline: none;
     box-shadow: none;
-    border: none;
+    border: none; /* Ceci est important pour le champ téléphone customisé */
 }
 </style>

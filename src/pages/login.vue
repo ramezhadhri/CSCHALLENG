@@ -36,19 +36,33 @@
               aria-label="Adresse e-mail"
             />
           </div>
-          <div>
+          <div class="relative">
             <label for="password" class="sr-only">Mot de passe</label>
             <input
               id="password"
               name="password"
-              type="password"
+              :type="showPassword ? 'text' : 'password'"
               autocomplete="current-password"
               required
               v-model="form.password"
-              class="appearance-none relative block w-full px-4 py-3 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-b-md focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-[#3498DB] focus:border-[#3498DB] focus:z-10 sm:text-sm"
+              class="appearance-none relative block w-full px-4 py-3 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-b-md focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-[#3498DB] focus:border-[#3498DB] focus:z-10 sm:text-sm pr-10"
               placeholder="Mot de passe"
               aria-label="Mot de passe"
             />
+            <button
+              type="button"
+              @click="togglePasswordVisibility"
+              class="absolute inset-y-0 right-0 pr-3 flex items-center text-sm leading-5 text-gray-500 hover:text-gray-700 focus:outline-none z-20"
+              aria-label="Afficher/Masquer le mot de passe"
+            >
+              <svg v-if="!showPassword" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+              </svg>
+              <svg v-else class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.542-7 .962-3.074 3.54-5.547 6.57-6.616M15 12a3 3 0 11-6 0 3 3 0 016 0zm6.953 3.975A12.002 12.002 0 0021.542 12C20.268 7.943 16.477 5 12 5c-.582 0-1.153.048-1.71.138M3.464 5.964A9.963 9.963 0 002.458 12M3 3l18 18" />
+              </svg>
+            </button>
           </div>
         </div>
 
@@ -100,9 +114,13 @@ export default {
       },
       isLoading: false,
       error: null,
+      showPassword: false,
     };
   },
   methods: {
+    togglePasswordVisibility() {
+      this.showPassword = !this.showPassword;
+    },
     async login() {
       this.isLoading = true;
       this.error = null;
@@ -138,11 +156,13 @@ export default {
          if (err.response) {
              if (err.response.status === 401 || err.response.status === 400 ) {
                   this.error = "Adresse e-mail ou mot de passe incorrect.";
-             } else {
+             } else if (err.response.data && err.response.data.message) {
+                 this.error = `${err.response.data.message} (Erreur ${err.response.status})`;
+             } else if (err.response.data && typeof err.response.data === 'string') {
+                 this.error = `${err.response.data} (Erreur ${err.response.status})`;
+             }
+              else {
                  this.error = `Erreur serveur (${err.response.status}). Veuillez réessayer plus tard.`;
-                 if (err.response.data && err.response.data.message) {
-                     this.error += ` Détail: ${err.response.data.message}`;
-                 }
              }
          } else if (err.request) {
              this.error = "Impossible de contacter le serveur. Vérifiez votre connexion réseau.";

@@ -142,10 +142,32 @@
         <form v-if="!resetSuccess" @submit.prevent="setNewPassword" class="space-y-6">
           <div class="grid grid-cols-1 gap-x-6 gap-y-6">
             <div class="space-y-3">
-              <label for="new-password" class="block text-sm font-medium  w-full text-gray-700">Nouveau mot de passe</label>
-              <input id="new-password" name="newPassword" type="password" required v-model="password" @input="checkPasswordStrength" class="form-input   w-full" placeholder="••••••••" :disabled="isLoading" />
+              <label for="new-password" class="block text-sm font-medium w-full text-gray-700">Nouveau mot de passe</label>
+              <div class="relative">
+                <input 
+                  id="new-password" 
+                  name="newPassword" 
+                  :type="showNewPassword ? 'text' : 'password'" 
+                  required 
+                  v-model="password" 
+                  @input="checkPasswordStrength" 
+                  class="form-input w-full pr-10" 
+                  placeholder="••••••••" 
+                  :disabled="isLoading" 
+                />
+                <button 
+                  type="button" 
+                  @click="togglePasswordVisibility('newPassword')" 
+                  class="absolute inset-y-0 right-0 pr-3 flex items-center text-sm leading-5 text-gray-500 hover:text-gray-700 focus:outline-none"
+                  aria-label="Afficher/Masquer le nouveau mot de passe"
+                  :disabled="isLoading"
+                >
+                  <svg v-if="!showNewPassword" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /> </svg>
+                  <svg v-else class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.542-7 .962-3.074 3.54-5.547 6.57-6.616M15 12a3 3 0 11-6 0 3 3 0 016 0zm6.953 3.975A12.002 12.002 0 0021.542 12C20.268 7.943 16.477 5 12 5c-.582 0-1.153.048-1.71.138M3.464 5.964A9.963 9.963 0 002.458 12M3 3l18 18" /> </svg>
+                </button>
+              </div>
 
-              <div>
+              <div v-if="password.length > 0">
                 <div class="flex mt-2 -mx-1">
                   <div v-for="(segment, index) in segments" :key="index" :class="['h-1.5 flex-auto rounded-full mx-0.5 transition-colors duration-200', segment.class]"></div>
                 </div>
@@ -155,7 +177,7 @@
                 </div>
               </div>
 
-              <div>
+              <div v-if="password.length > 0">
                 <h4 class="mt-2 mb-1 text-xs font-semibold text-gray-700">Le mot de passe doit contenir:</h4>
                 <ul class="space-y-0.5 text-xs text-gray-500">
                   <li v-for="(status, key) in passwordMeetsCriteria" :key="key" :class="['flex items-center gap-x-1.5 transition-colors duration-200', status ? 'text-green-600' : 'text-gray-400']">
@@ -169,7 +191,29 @@
 
             <div class="space-y-3">
               <label for="confirm-password" class="block text-sm font-medium w-full text-gray-700">Confirmer le mot de passe</label>
-              <input id="confirm-password" name="confirmPassword" type="password" required v-model="confirmPassword" @input="validatePassword" class="form-input w-full" placeholder="••••••••" :disabled="isLoading" />
+              <div class="relative">
+                <input 
+                  id="confirm-password" 
+                  name="confirmPassword" 
+                  :type="showConfirmPassword ? 'text' : 'password'" 
+                  required 
+                  v-model="confirmPassword" 
+                  @input="validatePassword" 
+                  class="form-input w-full pr-10" 
+                  placeholder="••••••••" 
+                  :disabled="isLoading" 
+                />
+                 <button 
+                  type="button" 
+                  @click="togglePasswordVisibility('confirmPassword')" 
+                  class="absolute inset-y-0 right-0 pr-3 flex items-center text-sm leading-5 text-gray-500 hover:text-gray-700 focus:outline-none"
+                  aria-label="Afficher/Masquer la confirmation du mot de passe"
+                  :disabled="isLoading"
+                >
+                  <svg v-if="!showConfirmPassword" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /> </svg>
+                  <svg v-else class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.542-7 .962-3.074 3.54-5.547 6.57-6.616M15 12a3 3 0 11-6 0 3 3 0 016 0zm6.953 3.975A12.002 12.002 0 0021.542 12C20.268 7.943 16.477 5 12 5c-.582 0-1.153.048-1.71.138M3.464 5.964A9.963 9.963 0 002.458 12M3 3l18 18" /> </svg>
+                </button>
+              </div>
               <p v-if="confirmationErrorMessage" class="mt-1 text-xs text-red-600">
                 {{ confirmationErrorMessage }}
               </p>
@@ -195,7 +239,7 @@
 
 <script>
 import { defineComponent } from 'vue';
-import axios from "../util/axios";
+import instance from "../util/axios";
 import { jwtDecode } from 'jwt-decode';
 
 export default defineComponent({
@@ -208,6 +252,8 @@ export default defineComponent({
       pinValues: Array(4).fill(''),
       password: '',
       confirmPassword: '',
+      showNewPassword: false,
+      showConfirmPassword: false,
       confirmationErrorMessage: '',
       strengthLevel: 0,
       isLoading: false,
@@ -263,6 +309,13 @@ export default defineComponent({
     },
   },
   methods: {
+    togglePasswordVisibility(fieldType) {
+      if (fieldType === 'newPassword') {
+        this.showNewPassword = !this.showNewPassword;
+      } else if (fieldType === 'confirmPassword') {
+        this.showConfirmPassword = !this.showConfirmPassword;
+      }
+    },
     async requestPasswordReset() {
       if (this.isLoading && !this.isResendLoading) return;
       if (!this.email) {
@@ -279,7 +332,7 @@ export default defineComponent({
 
       try {
         const apiUrl = `/protected-resource/Otp/addPassOtp/${encodeURIComponent(this.email)}`;
-        const response = await axios.post(apiUrl, {});
+        const response = await instance.post(apiUrl, {});
 
         if (response.status >= 200 && response.status < 300) {
           this.statusMessage = `Code envoyé avec succès à ${this.email}. Vérifiez votre boîte de réception.`;
@@ -287,7 +340,12 @@ export default defineComponent({
           this.pinValues = Array(this.pinValues.length).fill('');
           if (this.step !== 'verify') {
             this.step = 'verify';
-            this.$nextTick(() => { this.$refs.pinInputs?.[0]?.focus(); });
+            this.$nextTick(() => { 
+              const firstPinInput = this.$refs.pinInputs?.[0];
+              if (firstPinInput) {
+                firstPinInput.focus();
+              }
+            });
           }
         } else {
           throw new Error(`L'API a retourné un statut inattendu: ${response.status}`);
@@ -333,7 +391,12 @@ export default defineComponent({
       this.pinValues[index] = value;
 
       if (value && index < this.pinValues.length - 1) {
-        this.$nextTick(() => { this.$refs.pinInputs?.[index + 1]?.focus(); });
+        this.$nextTick(() => { 
+            const nextPinInput = this.$refs.pinInputs?.[index + 1];
+            if (nextPinInput) {
+                nextPinInput.focus();
+            }
+        });
       }
       this.clearStatusMessage();
     },
@@ -344,15 +407,24 @@ export default defineComponent({
         if (this.pinValues[index]) {
           this.pinValues[index] = '';
         } else if (index > 0) {
-          this.$refs.pinInputs?.[index - 1]?.focus();
+            const prevPinInput = this.$refs.pinInputs?.[index - 1];
+            if (prevPinInput) {
+                prevPinInput.focus();
+            }
         }
         this.clearStatusMessage();
       }
       if (event.key === 'ArrowLeft' && index > 0) {
-        this.$refs.pinInputs?.[index - 1]?.focus();
+        const prevPinInput = this.$refs.pinInputs?.[index - 1];
+        if (prevPinInput) {
+            prevPinInput.focus();
+        }
       }
       if (event.key === 'ArrowRight' && index < this.pinValues.length - 1) {
-        this.$refs.pinInputs?.[index + 1]?.focus();
+        const nextPinInput = this.$refs.pinInputs?.[index + 1];
+        if (nextPinInput) {
+            nextPinInput.focus();
+        }
       }
       if (event.key === 'Enter' && this.isPinComplete) {
         this.verifyOtp();
@@ -371,7 +443,7 @@ export default defineComponent({
 
       try {
         const apiUrl = `/protected-resource/Otp/verify/${encodeURIComponent(this.email)}/Passotp/${otp}`;
-        const response = await axios.get(apiUrl);
+        const response = await instance.get(apiUrl);
 
         if (response.status >= 200 && response.status < 300) {
           this.step = 'reset';
@@ -394,7 +466,12 @@ export default defineComponent({
           this.statusMessage = `Erreur de vérification: ${error.message || 'Erreur inconnue.'}`;
         }
         this.pinValues = Array(this.pinValues.length).fill('');
-        this.$nextTick(() => { this.$refs.pinInputs?.[0]?.focus(); });
+        this.$nextTick(() => { 
+            const firstPinInput = this.$refs.pinInputs?.[0];
+            if (firstPinInput) {
+                firstPinInput.focus();
+            }
+        });
       } finally {
         this.isLoading = false;
       }
@@ -405,7 +482,7 @@ export default defineComponent({
       let score = 0;
       const p = this.password;
 
-      if (!p) { this.strengthLevel = 0; return; }
+      if (!p) { this.strengthLevel = 0; this.validatePassword(); return; }
 
       if (p.length >= 8) { this.passwordMeetsCriteria.minLength = true; score++; }
       if (/[a-z]/.test(p)) { this.passwordMeetsCriteria.lowercase = true; score++; }
@@ -418,7 +495,7 @@ export default defineComponent({
     },
 
     validatePassword() {
-      if (this.password && this.confirmPassword && this.password !== this.confirmPassword) {
+      if (this.confirmPassword && this.password !== this.confirmPassword) {
         this.confirmationErrorMessage = "Les mots de passe ne correspondent pas.";
       } else {
         this.confirmationErrorMessage = '';
@@ -428,26 +505,27 @@ export default defineComponent({
     async setNewPassword() {
       this.statusMessage = '';
       if (!this.isPasswordValidAndConfirmed) {
-        this.statusMessage = "Veuillez vérifier que le mot de passe respecte tous les critères et que la confirmation est correcte.";
+        if (!this.isPasswordStrongEnough && this.password) {
+             this.statusMessage = "Le mot de passe n'est pas assez fort. Veuillez respecter tous les critères.";
+        } else if (this.password !== this.confirmPassword) {
+             this.statusMessage = "Les mots de passe ne correspondent pas.";
+        } else {
+            this.statusMessage = "Veuillez vérifier que le mot de passe respecte tous les critères et que la confirmation est correcte.";
+        }
         this.statusType = 'error';
         return;
       }
       this.isLoading = true;
 
       try {
-        // Updated API endpoint and payload structure
         const resetApiUrl = '/protected-resource/User/newpassword';
         const payload = {
           email: this.email,
-          newpass: this.password, // Changed 'newPassword' to 'newpass'
+          newpass: this.password,
         };
-
-        // Changed from axios.post to axios.put as per your instruction "httppput"
-        const response = await axios.put(resetApiUrl, payload);
+        const response = await instance.put(resetApiUrl, payload);
 
         if (response.status >= 200 && response.status < 300) {
-          this.statusMessage = ""; // Or a success message if the API doesn't provide one
-          // Check if the response body contains a message, otherwise use a generic success message
           if (response.data && response.data.message) {
               this.statusMessage = response.data.message;
           } else {
@@ -456,17 +534,15 @@ export default defineComponent({
           this.statusType = 'success';
           this.resetSuccess = true;
         } else {
-          // This block might not be reached if axios throws an error for non-2xx statuses
           throw new Error(response.data?.message || `La réinitialisation a échoué (statut ${response.status})`);
         }
 
       } catch (error) {
         this.statusType = 'error';
         if (error.response) {
-          // Log the full error response for debugging
           console.error("API Error Response:", error.response);
           this.statusMessage = error.response.data?.message || 
-                               (error.response.data?.title && typeof error.response.data.title === 'string' ? error.response.data.title : null) || // Handle ASP.NET Core problem details
+                               (error.response.data?.title && typeof error.response.data.title === 'string' ? error.response.data.title : null) || 
                                `Impossible de réinitialiser le mot de passe (Erreur ${error.response.status}). Le lien ou code a peut-être expiré.`;
         } else if (error.request) {
           this.statusMessage = "Erreur réseau ou le serveur n'a pas répondu.";

@@ -50,12 +50,7 @@
         // Plus besoin de transactionId dans data
       };
     },
-    created() {
-      console.log('[StatusPage OptionsAPI] Page de succès créée.');
-    },
-    mounted() {
-      console.log('[StatusPage OptionsAPI] Page de succès montée.');
-    },
+   
     methods: {
       // Garder une méthode pour le retour si jamais nécessaire
       goToDashboard() {

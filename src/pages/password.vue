@@ -30,15 +30,31 @@
             class="block text-sm font-medium text-gray-700 mb-1"
             >Mot de passe actuel</label
           >
-          <input
-            id="current-password"
-            name="currentPassword"
-            type="password"
-            required
-            v-model="currentPassword"
-            class="form-input"
-            placeholder="••••••••"
-          />
+          <div class="relative">
+            <input
+              id="current-password"
+              name="currentPassword"
+              :type="showCurrentPassword ? 'text' : 'password'"
+              required
+              v-model="currentPassword"
+              class="form-input pr-10"
+              placeholder="••••••••"
+            />
+            <button
+              type="button"
+              @click="togglePasswordVisibility('current')"
+              class="absolute inset-y-0 right-0 pr-3 flex items-center text-sm leading-5 text-gray-500 hover:text-gray-700 focus:outline-none z-20"
+              aria-label="Afficher/Masquer le mot de passe actuel"
+            >
+              <svg v-if="!showCurrentPassword" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+              </svg>
+              <svg v-else class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.542-7 .962-3.074 3.54-5.547 6.57-6.616M15 12a3 3 0 11-6 0 3 3 0 016 0zm6.953 3.975A12.002 12.002 0 0021.542 12C20.268 7.943 16.477 5 12 5c-.582 0-1.153.048-1.71.138M3.464 5.964A9.963 9.963 0 002.458 12M3 3l18 18" />
+              </svg>
+            </button>
+          </div>
           <div class="text-right mt-1">
             <router-link
               to="/forgot-password"
@@ -58,18 +74,34 @@
               class="block text-sm font-medium text-gray-700"
               >Nouveau mot de passe</label
             >
-            <input
-              id="new-password"
-              name="newPassword"
-              type="password"
-              required
-              v-model="password"
-              @input="checkPasswordStrength"
-              class="form-input"
-              placeholder="••••••••"
-            />
+            <div class="relative">
+              <input
+                id="new-password"
+                name="newPassword"
+                :type="showNewPassword ? 'text' : 'password'"
+                required
+                v-model="password"
+                @input="checkPasswordStrength"
+                class="form-input pr-10"
+                placeholder="••••••••"
+              />
+              <button
+                type="button"
+                @click="togglePasswordVisibility('new')"
+                class="absolute inset-y-0 right-0 pr-3 flex items-center text-sm leading-5 text-gray-500 hover:text-gray-700 focus:outline-none z-20"
+                aria-label="Afficher/Masquer le nouveau mot de passe"
+              >
+                <svg v-if="!showNewPassword" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                </svg>
+                <svg v-else class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.542-7 .962-3.074 3.54-5.547 6.57-6.616M15 12a3 3 0 11-6 0 3 3 0 016 0zm6.953 3.975A12.002 12.002 0 0021.542 12C20.268 7.943 16.477 5 12 5c-.582 0-1.153.048-1.71.138M3.464 5.964A9.963 9.963 0 002.458 12M3 3l18 18" />
+                </svg>
+              </button>
+            </div>
 
-            <div>
+            <div v-if="password.length > 0">
               <div class="flex mt-2 -mx-1">
                 <div
                   v-for="(segment, index) in segments"
@@ -89,7 +121,7 @@
               </div>
             </div>
 
-            <div>
+            <div v-if="password.length > 0">
               <h4 class="mt-2 mb-1 text-xs font-semibold text-gray-700">
                 Le mot de passe doit contenir:
               </h4>
@@ -142,16 +174,32 @@
               class="block text-sm font-medium text-gray-700"
               >Confirmer le mot de passe</label
             >
-            <input
-              id="confirm-password"
-              name="confirmPassword"
-              type="password"
-              required
-              v-model="confirmPassword"
-              @input="validatePassword"
-              class="form-input"
-              placeholder="••••••••"
-            />
+            <div class="relative">
+              <input
+                id="confirm-password"
+                name="confirmPassword"
+                :type="showConfirmNewPassword ? 'text' : 'password'"
+                required
+                v-model="confirmPassword"
+                @input="validatePassword"
+                class="form-input pr-10"
+                placeholder="••••••••"
+              />
+               <button
+                type="button"
+                @click="togglePasswordVisibility('confirm')"
+                class="absolute inset-y-0 right-0 pr-3 flex items-center text-sm leading-5 text-gray-500 hover:text-gray-700 focus:outline-none z-20"
+                aria-label="Afficher/Masquer la confirmation du mot de passe"
+              >
+                <svg v-if="!showConfirmNewPassword" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                </svg>
+                <svg v-else class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.542-7 .962-3.074 3.54-5.547 6.57-6.616M15 12a3 3 0 11-6 0 3 3 0 016 0zm6.953 3.975A12.002 12.002 0 0021.542 12C20.268 7.943 16.477 5 12 5c-.582 0-1.153.048-1.71.138M3.464 5.964A9.963 9.963 0 002.458 12M3 3l18 18" />
+                </svg>
+              </button>
+            </div>
             <p v-if="errorMessage" class="mt-1 text-xs text-red-600">
               {{ errorMessage }}
             </p>
@@ -213,6 +261,9 @@ export default {
       currentPassword: "",
       password: "",
       confirmPassword: "",
+      showCurrentPassword: false,
+      showNewPassword: false,
+      showConfirmNewPassword: false,
       errorMessage: "",
       strengthLevel: 0,
       isLoading: false,
@@ -275,6 +326,7 @@ export default {
     },
     isPasswordValidAndConfirmed() {
       return (
+        this.currentPassword &&
         this.isPasswordStrongEnough &&
         this.password === this.confirmPassword &&
         !this.errorMessage
@@ -282,6 +334,15 @@ export default {
     },
   },
   methods: {
+    togglePasswordVisibility(fieldType) {
+      if (fieldType === 'current') {
+        this.showCurrentPassword = !this.showCurrentPassword;
+      } else if (fieldType === 'new') {
+        this.showNewPassword = !this.showNewPassword;
+      } else if (fieldType === 'confirm') {
+        this.showConfirmNewPassword = !this.showConfirmNewPassword;
+      }
+    },
     resetForm() {
       this.currentPassword = "";
       this.password = "";
@@ -295,6 +356,9 @@ export default {
         numbers: false,
         specialCharacters: false,
       };
+      this.showCurrentPassword = false;
+      this.showNewPassword = false;
+      this.showConfirmNewPassword = false;
     },
     checkPasswordStrength() {
       const pwd = this.password;
@@ -341,13 +405,26 @@ export default {
         this.isLoading = false;
         return;
       }
-      if (!this.isPasswordValidAndConfirmed) {
-        this.statusMessage =
-          "Veuillez vérifier le nouveau mot de passe. Assurez-vous qu'il respecte les critères et que la confirmation correspond.";
+      if (!this.password || !this.confirmPassword) {
+        this.statusMessage = "Veuillez entrer et confirmer le nouveau mot de passe.";
         this.statusType = "error";
         this.isLoading = false;
         return;
       }
+       this.validatePassword();
+      if (this.errorMessage) {
+        this.statusMessage = this.errorMessage;
+        this.statusType = "error";
+        this.isLoading = false;
+        return;
+      }
+      if (!this.isPasswordStrongEnough) {
+        this.statusMessage = "Le nouveau mot de passe n'est pas assez fort. Veuillez respecter tous les critères.";
+        this.statusType = "error";
+        this.isLoading = false;
+        return;
+      }
+
 
       const dataToSend = {
         currentPassword: this.currentPassword,
@@ -357,7 +434,7 @@ export default {
 
       try {
         const response = await instance.post(
-          "/api/User/ChangePasword",
+          "/protected-resource/User/ChangePasword",
           dataToSend
         );
 

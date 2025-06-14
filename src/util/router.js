@@ -23,6 +23,7 @@ import Chargepdfs from "../pages/chargepdfs.vue";
 import Signaturepositions from "../pages/signaturepositions.vue";
 import SuccessPage from "../pages/SuccessPage.vue";
 import SignatureFailure from "../pages/SignatureFailure.vue";
+import DigigoTerminate from "../pages/DigigoTerminate.vue";
 
 const routes = [
    
@@ -107,8 +108,12 @@ const routes = [
       component: Signaturepositions,
       
    },{
-    path: '/terminate',
+    path: '/Success',
     component: SuccessPage,
+    
+ },{
+    path: '/terminate',
+    component: DigigoTerminate,
     
  },{
   path: '/Status/Failed',
@@ -119,7 +124,7 @@ const routes = [
  
 ];
 const router = createRouter({
-  history: createWebHistory("/NeoSign/Front/"),
+  history: createWebHistory("/NeoSign/"),
   routes,
 });
 router.beforeEach((to, from, next) => {

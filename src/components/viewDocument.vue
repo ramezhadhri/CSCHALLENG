@@ -132,6 +132,9 @@
           <h2 class="text-xl font-semibold text-gray-800">
             Veuillez consulter et signer les documents
           </h2>
+           <h2 class="text-md font-semibold text-gray-600">
+           Demande de signature Type :{{TransType}}
+          </h2>
           <p v-if="originalDocumentCount > 0" class="text-sm text-gray-500">
             Document {{ displayedDocumentNumber }} sur
             {{ originalDocumentCount }}
@@ -179,7 +182,7 @@
         </div>
       </div>
       <div
-        v-if="!shouldShowCanvas && !isLoading && documents.length > 0"
+        v-if="!shouldShowCanvas && !isLoading && documents.length > 0 && !showDigigoModal"
         class="text-center text-gray-500 py-10 border border-dashed rounded-lg mt-2"
       >
         <p v-if="currentDocument?.loadingError">
@@ -190,7 +193,7 @@
       </div>
 
       <div
-        v-if="currentDocument"
+        v-if="currentDocument && !showDigigoModal"
         class="bg-gray-50 p-4 rounded-lg border border-gray-200 shadow-sm mt-4"
       >
         <h3
@@ -338,7 +341,7 @@
       </div>
 
       <div
-        v-if="originalDocumentCount > 1"
+        v-if="originalDocumentCount > 1 && !showDigigoModal"
         class="mt-6 flex justify-between items-center px-1"
       >
         <button
@@ -396,7 +399,7 @@
           <h3 class="text-lg font-semibold text-center text-blue-800 mb-1">
             Étape 2: Valider la Signature
           </h3>
-         
+          
           <p class="text-sm text-center text-gray-600 mb-4">
             Veuillez entrer le code OTP reçu dans votre email.
           </p>
@@ -457,7 +460,7 @@
 
           <div class="flex flex-col sm:flex-row gap-3 justify-center">
             <button
-              @click="submitSignatureWithOtp"
+              @click="submitSignatureWithOtp" @keydown.enter.prevent="submitSignatureWithOtp"
               :disabled="!isPinComplete || isSubmitting || isResendingOtp"
               class="w-full sm:w-auto inline-flex justify-center items-center py-2 px-6 bg-[#2ECC71] text-white rounded-md shadow-sm hover:bg-[#27ae60] disabled:opacity-60 transition duration-150 text-base font-medium"
             >
@@ -736,7 +739,7 @@
               "
               class="px-5 py-2 text-sm bg-green-600 hover:bg-green-700 text-white rounded shadow disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-150"
             >
-              Continuer vers OTP
+              Continuer
             </button>
           </div>
         </div>
@@ -812,6 +815,200 @@
           </div>
         </div>
       </div>
+
+      <div
+        v-if="showDigigoModal"
+        class="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center p-4 z-45"
+        @click.self="cancelDigigoModal"
+      >
+        <div
+          class="max-w-lg w-full bg-white p-6 sm:p-8 lg:p-10 rounded-xl shadow-xl space-y-6 border border-gray-200 transform transition-all"
+          :class="showDigigoModal ? 'scale-100 opacity-100' : 'scale-95 opacity-0'"
+        >
+          <div class="text-center">
+            <h2 class="text-xl sm:text-2xl font-bold text-gray-800">
+              Validation Compte DigiGo
+            </h2>
+          </div>
+
+          <div class="flex flex-col items-center text-center space-y-3">
+            <img :src="DigigoLOGO" alt="Logo DiGIGO" class="w-32 h-auto" />
+            <p class="text-sm text-gray-600 max-w-md" v-if="!digigoIsLinked && !digigoInitialCheckLoading">
+              Cette transaction requiert une validation DigiGo. Veuillez lier votre compte NeoSign à votre identité numérique DigiGo.
+            </p>
+             <p class="text-sm text-gray-600 max-w-md" v-if="digigoIsLinked && !digigoInitialCheckLoading">
+              Votre compte DigiGo est prêt pour la validation.
+            </p>
+          </div>
+
+          <div
+            v-if="digigoStatusMessage && !digigoInitialCheckLoading"
+            :class="[
+              'p-3 rounded-md text-center text-sm font-medium shadow-sm break-words',
+              digigoStatusType === 'success'
+                ? 'bg-green-50 border border-green-200 text-green-800'
+                : digigoStatusType === 'error'
+                ? 'bg-red-50 border border-red-200 text-red-800'
+                : 'bg-blue-50 border border-blue-200 text-blue-800',
+            ]"
+          >
+            {{ digigoStatusMessage }}
+          </div>
+
+          <div v-if="digigoInitialCheckLoading" class="text-center py-4">
+            <svg
+              class="h-8 w-8 text-[#3498DB] animate-spin mx-auto"
+              xmlns="http://www.w3.org/2000/svg"
+              fill="none"
+              viewBox="0 0 24 24"
+            >
+              <circle
+                class="opacity-25"
+                cx="12"
+                cy="12"
+                r="10"
+                stroke="currentColor"
+                stroke-width="4"
+              ></circle>
+              <path
+                class="opacity-75"
+                fill="currentColor"
+                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+              ></path>
+            </svg>
+            <p class="mt-2 text-sm text-gray-600">Vérification du statut DigiGo...</p>
+          </div>
+
+          <div v-if="digigoIsLinked && !digigoInitialCheckLoading" class="space-y-4 text-center pt-4">
+            <p class="text-base text-gray-700">
+              Votre compte NeoSign est actuellement lié à:
+            </p>
+            <p class="text-lg font-semibold text-green-700 bg-green-50 p-3 rounded-md border border-green-200">
+              {{ digigoLinkedEmail }}
+            </p>
+            <button
+              @click="confirmUnlinkDigigoInModal"
+              :disabled="digigoIsLoading"
+              class="w-full sm:w-auto mx-auto flex justify-center items-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 transition duration-150 ease-in-out disabled:opacity-60 disabled:cursor-not-allowed"
+            >
+              <svg
+                v-if="digigoIsLoading"
+                class="animate-spin -ml-1 mr-2 h-4 w-4 text-white"
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+              >
+                <circle
+                  class="opacity-25"
+                  cx="12"
+                  cy="12"
+                  r="10"
+                  stroke="currentColor"
+                  stroke-width="4"
+                ></circle>
+                <path
+                  class="opacity-75"
+                  fill="currentColor"
+                  d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                ></path>
+              </svg>
+              <span v-if="digigoIsLoading">Déliaison...</span>
+              <span v-else>Délier ce compte</span>
+            </button>
+          </div>
+
+          <form v-if="!digigoIsLinked && !digigoInitialCheckLoading" @submit.prevent="linkDigigoAccountInModal" class="space-y-4 pt-4">
+            <div>
+              <label
+                for="digigo-email-modal"
+                class="block text-sm font-medium text-gray-700 mb-1"
+              >E-mail du compte DigiGo à lier</label>
+              <input
+                id="digigo-email-modal"
+                type="email"
+                required
+                v-model.trim="digigoInputEmail"
+                class="form-input w-full py-2 px-3 border border-gray-300 rounded-md text-sm shadow-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-[#3498DB] focus:border-[#3498DB] disabled:bg-gray-100"
+                placeholder="exemple@digigo.tn"
+                :disabled="digigoIsLoading"
+              />
+            </div>
+            <div>
+              <button
+                type="submit"
+                class="w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white focus:outline-none focus:ring-2 focus:ring-offset-2 transition duration-150 ease-in-out disabled:opacity-60"
+                :class="'bg-[#3498DB] hover:bg-[#2980B9] focus:ring-[#3498DB]'"
+                :disabled="digigoIsLoading || !digigoInputEmail"
+              >
+                <svg
+                    v-if="digigoIsLoading && !digigoInitialCheckLoading"
+                    class="animate-spin -ml-1 mr-2 h-5 w-5 text-white"
+                    xmlns="http://www.w3.org/2000/svg"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                  >
+                  <circle
+                    class="opacity-25"
+                    cx="12"
+                    cy="12"
+                    r="10"
+                    stroke="currentColor"
+                    stroke-width="4"
+                  ></circle>
+                  <path
+                    class="opacity-75"
+                    fill="currentColor"
+                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                  ></path>
+                </svg>
+                <span v-if="digigoIsLoading && !digigoInitialCheckLoading">Liaison en cours...</span>
+                <span v-else>Confirmer et Lier</span>
+              </button>
+            </div>
+          </form>
+
+          <div class="mt-6 flex flex-col sm:flex-row justify-center gap-3 pt-4 border-t border-gray-200">
+            <button
+              @click="cancelDigigoModal"
+              :disabled="digigoInitialCheckLoading || digigoIsLoading"
+              class="w-full sm:w-auto inline-flex justify-center py-2 px-4 bg-gray-200 text-gray-700 border border-gray-300 rounded-md shadow-sm hover:bg-gray-300 transition duration-150 text-base font-medium"
+            >
+              Retour
+            </button>
+            <button
+              @click="proceedFromDigigoModalToOtp" @keydown.enter.prevent="proceedFromDigigoModalToOtp"
+              :disabled="!digigoIsLinked || digigoInitialCheckLoading || digigoIsLoading"
+              class="w-full sm:w-auto inline-flex justify-center items-center py-2 px-6 bg-green-600 text-white rounded-md shadow-sm hover:bg-green-700 disabled:opacity-60 transition duration-150 text-base font-medium"
+            >
+             <svg
+                v-if="digigoIsLoading && digigoIsLinked"
+                class="animate-spin -ml-1 mr-2 h-5 w-5 text-white"
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+              >
+                <circle
+                  class="opacity-25"
+                  cx="12"
+                  cy="12"
+                  r="10"
+                  stroke="currentColor"
+                  stroke-width="4"
+                ></circle>
+                <path
+                  class="opacity-75"
+                  fill="currentColor"
+                  d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                ></path>
+              </svg>
+              <span v-if="digigoIsLoading && digigoIsLinked">Demande OTP...</span>
+              <span v-else>Continuer vers OTP</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+
     </div>
   </div>
 </template>
@@ -824,6 +1021,8 @@ import pdfWorker from "pdfjs-dist/legacy/build/pdf.worker?url";
 import WelcomeNav from "./welcomeNav.vue";
 import SignaturePad from "signature_pad";
 import { useRouter } from "vue-router";
+import DigigoLOGO from "../assets/digigilogo.png";
+
 if (typeof window !== "undefined" && !window.pdfjsWorkerInitialized) {
   try {
     pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorker;
@@ -834,12 +1033,14 @@ if (typeof window !== "undefined" && !window.pdfjsWorkerInitialized) {
 }
 
 const SIGNATURE_LIMIT = 3;
+const DIGIGO_API_BASE_URL = "protected-resource/Digigo";
 
 export default {
   name: "SignerDemandeSingleFile",
   components: { WelcomeNav },
   data() {
     return {
+      TransType: null,
       isLoading: true,
       error: null,
       isLoadingDocument: false,
@@ -871,6 +1072,17 @@ export default {
       showRejectionModal: false,
       rejectionComment: "",
       resizeObserver: null,
+
+      showDigigoModal: false,
+      digigoInitialCheckLoading: false,
+      digigoIsLinked: false,
+      digigoLinkedEmail: '',
+      digigoInputEmail: '',
+      digigoIsLoading: false,
+      digigoStatusMessage: '',
+      digigoStatusType: '',
+      digigoTypeIdentifier: "DIGIGO",
+      DigigoLOGO,
     };
   },
   computed: {
@@ -883,7 +1095,10 @@ export default {
         this.isRenderingPage ||
         this.isLoadingDocument ||
         this.isLoadingSignatures ||
-        this.isResendingOtp
+        this.isResendingOtp ||
+        this.showDigigoModal ||
+        this.digigoInitialCheckLoading ||
+        this.digigoIsLoading
       );
     },
     currentSelectedDocumentData() {
@@ -901,7 +1116,7 @@ export default {
     },
     currentDocument() {
       const docData = this.currentSelectedDocumentData;
-      if (!docData) return null;
+      if (!docData || this.showDigigoModal) return null;
       const pdfDoc = this.currentActivePdfDoc;
       const loadingError = this.pdfLoadingErrors.find(
         (err) => err.pdfId === docData.pdfId
@@ -928,7 +1143,8 @@ export default {
         !this.isLoading &&
         this.currentDocument &&
         this.currentDocument.pdfDoc &&
-        !this.currentDocument.loadingError
+        !this.currentDocument.loadingError &&
+        !this.showDigigoModal 
       );
     },
     canGoPrevPage() {
@@ -976,13 +1192,14 @@ export default {
       this.isLoading = false;
       return;
     }
+    localStorage.setItem("TransId",this.transactionUuid );
+    localStorage.setItem("SignerId",this.signerId );
 
     await this.fetchDocumentData();
 
     if (!this.error && this.documents.length > 0) {
       await this.loadAndRenderDocument(0);
     } else if (!this.error && this.documents.length === 0) {
-      // No documents state handled by template
     }
   },
   mounted() {
@@ -999,7 +1216,6 @@ export default {
         try {
           pdfDoc.destroy();
         } catch (e) {
-          // Removed console.warn
         }
       }
     });
@@ -1023,17 +1239,16 @@ export default {
       try {
         const apiUrl = `/protected-resource/Transaction/signer/${this.signerId}/trans/${this.transactionUuid}`;
         const response = await axios.get(apiUrl);
-
-        if (Array.isArray(response.data) && response.data.length > 0) {
-          this.originalDocumentCount = response.data.length;
-          this.documents = response.data.map((doc) => ({
+        const { docs, signatureType } = response.data;
+        if (Array.isArray(docs) && docs.length > 0) {
+            this.originalDocumentCount = docs.length;
+            this.documents = docs.map((doc) => ({
             pdfId: doc.pdfId,
             base64Data: doc.base64Data,
             currentPage: 1,
             totalPages: 0,
-          }));
-        } else {
-          // No documents found
+            }));
+            this.TransType = signatureType;
         }
       } catch (err) {
         this.error = `Erreur lors du chargement de la liste des documents: ${
@@ -1208,7 +1423,6 @@ export default {
               this.currentDocument.loadingError || errorMsg;
           }
         } else {
-          // Render cancelled
         }
         this.currentRenderTask = null;
         this.clearCanvasContent();
@@ -1223,7 +1437,6 @@ export default {
         try {
           this.currentRenderTask.cancel();
         } catch (e) {
-          // Removed console.warn
         }
         this.isRenderingPage = false;
         this.currentPageBeingRendered = 0;
@@ -1241,7 +1454,6 @@ export default {
           }
         }
       } catch (e) {
-        // Removed console.warn
       }
     },
 
@@ -1329,34 +1541,197 @@ export default {
     },
 
     async confirmSignatureSelection() {
-      const otpRequestUrl = `/protected-resource/Otp/addotp/${this.signerId}`;
-
       if (!this.selectedSignatureId) {
-        this.signatureError =
-          "Veuillez sélectionner une signature avant de continuer.";
+        this.signatureError = "Veuillez sélectionner une signature avant de continuer.";
         return;
       }
       this.signatureError = null;
-      this.isSubmitting = true;
+      this.showSignatureSelection = false;
+
+      if (this.TransType && this.TransType.toUpperCase() === this.digigoTypeIdentifier) {
+        await this.initiateDigigoCheckAndFlow();
+      } else {
+        this.isSubmitting = true;
+        try {
+          await this.requestOtpAndShowPinModal();
+        } catch (otpError) {
+          this.signatureError = `Erreur lors de la demande OTP : ${otpError.response?.data?.message || otpError.message || 'Inconnue'}.`;
+          this.showSignatureSelection = true;
+        } finally {
+          this.isSubmitting = false;
+        }
+      }
+    },
+    async initiateDigigoCheckAndFlow() {
+      this.digigoInitialCheckLoading = true;
+      this.digigoIsLoading = false;
+      this.showDigigoModal = true;
+      this.digigoStatusMessage = "";
+      this.digigoStatusType = "";
+      this.digigoInputEmail = "";
 
       try {
-        await axios.post(otpRequestUrl);
-        this.showSignatureSelection = false;
+        const response = await axios.get(`${DIGIGO_API_BASE_URL}/getDigiGoAccount/${this.signerId}`);
+        if (response.status === 200 && response.data && typeof response.data === 'string') {
+          this.digigoIsLinked = true;
+          this.digigoLinkedEmail = response.data;
+        } else if (response.status === 204) {
+          this.digigoIsLinked = false;
+          this.digigoLinkedEmail = "";
+          this.digigoStatusMessage = "Aucun compte DigiGo n'est lié. Veuillez en lier un pour continuer.";
+          this.digigoStatusType = "info";
+        } else { 
+          this.digigoIsLinked = false;
+          this.digigoLinkedEmail = "";
+          this.digigoStatusMessage = `Réponse inattendue (${response.status}) du service DigiGo.`;
+          this.digigoStatusType = "error";
+        }
+      } catch (error) {
+        this.digigoIsLinked = false;
+        this.digigoLinkedEmail = "";
+        if (error.response) {
+            if (error.response.status === 404) {
+                this.digigoStatusMessage = "Aucun compte DigiGo n'est lié. Veuillez en lier un pour continuer.";
+                this.digigoStatusType = "info";
+            } else if (error.response.status === 401) {
+                this.digigoStatusMessage = "Session expirée ou non autorisé. Veuillez vous reconnecter.";
+                this.digigoStatusType = "error";
+            } else {
+                this.digigoStatusMessage = `Erreur lors de la vérification du statut DigiGo: ${error.response.data?.message || error.message || 'Erreur inconnue'}`;
+                this.digigoStatusType = "error";
+            }
+        } else if (error.request) {
+            this.digigoStatusMessage = "Erreur réseau lors de la vérification du statut DigiGo.";
+            this.digigoStatusType = "error";
+        } else {
+            this.digigoStatusMessage = `Erreur technique: ${error.message}`;
+            this.digigoStatusType = "error";
+        }
+      } finally {
+        this.digigoInitialCheckLoading = false;
+      }
+    },
+
+    async linkDigigoAccountInModal() {
+      this.digigoStatusMessage = "";
+      this.digigoStatusType = "";
+
+      if (!this.digigoInputEmail || !/\S+@\S+\.\S+/.test(this.digigoInputEmail)) {
+        this.digigoStatusMessage = "Veuillez entrer une adresse e-mail DigiGo valide.";
+        this.digigoStatusType = "error";
+        return;
+      }
+      
+      this.digigoIsLoading = true;
+      try {
+        const response = await axios.post(
+          `${DIGIGO_API_BASE_URL}/AddDigigoAccount/${encodeURIComponent(this.digigoInputEmail)}/user/${this.signerId}`,
+          {}
+        );
+
+        if (response.status === 200 || response.status === 201) {
+          this.digigoStatusMessage = "Votre compte NeoSign a été lié avec succès à DigiGo.";
+          this.digigoStatusType = "success";
+          this.digigoIsLinked = true;
+          this.digigoLinkedEmail = this.digigoInputEmail;
+          this.digigoInputEmail = "";
+        } else { 
+          this.digigoStatusMessage = `Réponse inattendue (${response.status}) lors de la liaison.`;
+          this.digigoStatusType = "error";
+        }
+      } catch (error) {
+        this.digigoStatusType = "error";
+        const errorData = error.response?.data;
+        const backendMessage = errorData?.message || errorData?.title || (typeof errorData === "string" ? errorData : null);
+        if (error.response) {
+          if (error.response.status === 400) this.digigoStatusMessage = `Échec (requête invalide): ${backendMessage || "Vérifiez l'e-mail."}`;
+          else if (error.response.status === 401) this.digigoStatusMessage = "Non autorisé. Reconnectez-vous.";
+          else if (error.response.status === 409) this.digigoStatusMessage = `Conflit: ${backendMessage || "E-mail DigiGo déjà utilisé/lié."}`;
+          else if (error.response.status === 404) this.digigoStatusMessage = `Ressource non trouvée: ${backendMessage || "E-mail DigiGo ou service indisponible."}`;
+          else this.digigoStatusMessage = `Erreur serveur (${error.response.status}): ${backendMessage || 'Impossible de lier.'}`;
+        } else if (error.request) this.digigoStatusMessage = "Erreur réseau. Impossible de lier le compte.";
+        else this.digigoStatusMessage = `Erreur technique: ${error.message || 'Réessayez.'}`;
+      } finally {
+        this.digigoIsLoading = false;
+      }
+    },
+
+    async confirmUnlinkDigigoInModal() {
+        if (window.confirm(`Êtes-vous sûr de vouloir délier le compte DigiGo : ${this.digigoLinkedEmail} ?`)) {
+            await this.unlinkDigigoAccountInModal();
+        }
+    },
+
+    async unlinkDigigoAccountInModal() {
+      this.digigoStatusMessage = "";
+      this.digigoStatusType = "";
+      this.digigoIsLoading = true;
+
+      try {
+        const response = await axios.delete(`${DIGIGO_API_BASE_URL}/deleteAccountDigigo/${this.signerId}`);
+        if (response.status === 200 || response.status === 204) {
+          this.digigoStatusMessage = "Le compte DigiGo a été délié avec succès.";
+          this.digigoStatusType = "success";
+          this.digigoIsLinked = false;
+          this.digigoLinkedEmail = "";
+        } else {
+          this.digigoStatusMessage = `Réponse inattendue (${response.status}) lors de la déliaison.`;
+          this.digigoStatusType = "error";
+        }
+      } catch (error) {
+        this.digigoStatusType = "error";
+        const errorData = error.response?.data;
+        const backendMessage = errorData?.message || errorData?.title || (typeof errorData === "string" ? errorData : null);
+        if (error.response) {
+          if (error.response.status === 401) this.digigoStatusMessage = "Non autorisé. Reconnectez-vous.";
+          else if (error.response.status === 404) this.digigoStatusMessage = `Impossible de délier: ${backendMessage || "Lien non trouvé."}`;
+          else this.digigoStatusMessage = `Échec déconnexion (${error.response.status}): ${backendMessage || 'Impossible de traiter.'}`;
+        } else if (error.request) this.digigoStatusMessage = "Erreur réseau. Impossible de délier.";
+        else this.digigoStatusMessage = `Erreur technique: ${error.message || 'Réessayez.'}`;
+      } finally {
+        this.digigoIsLoading = false;
+      }
+    },
+     async proceedFromDigigoModalToOtp() {
+      if (!this.digigoIsLinked) {
+        this.digigoStatusMessage = "Veuillez d'abord lier un compte DigiGo ou assurez-vous qu'il est correctement lié.";
+        this.digigoStatusType = "error";
+        return;
+      }
+      
+      this.digigoIsLoading = true;
+      try {
+        await this.requestOtpAndShowPinModal();
+        this.showDigigoModal = false;
+      } catch (otpError) {
+        this.digigoStatusMessage = `Erreur lors de la demande OTP : ${otpError.response?.data?.message || otpError.message || 'Inconnue'}.`;
+        this.digigoStatusType = 'error';
+      } finally {
+        this.digigoIsLoading = false;
+      }
+    },
+    async requestOtpAndShowPinModal() {
+      this.actionError = null;
+      try {
+        await axios.post(`/protected-resource/Otp/addotp/${this.signerId}`);
         this.showPinModal = true;
         this.pinValues = Array(this.pinValues.length).fill("");
-        this.actionError = null;
         this.$nextTick(() => {
           this.$refs.pinInputs?.[0]?.focus();
         });
       } catch (error) {
-        this.signatureError = `Erreur lors de la demande du code OTP: ${
-          error.response?.data?.message || error.message || "Inconnue"
-        }. Veuillez réessayer.`;
-      } finally {
-        this.isSubmitting = false;
+        this.showPinModal = false;
+        throw error; 
       }
     },
-
+    
+    cancelDigigoModal() {
+        this.showDigigoModal = false;
+        this.showSignatureSelection = true;
+        this.digigoStatusMessage = "";
+        this.digigoStatusType = "";
+        this.digigoInputEmail = "";
+    },
     getSelectedSignatureLabel() {
       const sig = this.userSignatures.find(
         (s) => s.id === this.selectedSignatureId
@@ -1454,7 +1829,6 @@ export default {
         this.showDrawingPadWithinModal = true;
         this.initializeSignaturePadModal();
       } else {
-        // Limit reached feedback can be handled in template or another way
       }
     },
     cancelDrawingWithinModal() {
@@ -1581,8 +1955,6 @@ export default {
       }
       if (this.isSubmitting) return;
 
-    
-
       this.isSubmitting = true;
       this.signatureError = null;
 
@@ -1628,14 +2000,23 @@ export default {
       this.showPinModal = false;
       this.showSignatureSelection = false;
       this.showRejectionModal = false;
+      this.showDigigoModal = false; 
+      
       this.cancelDrawingWithinModal();
       this.pinValues = Array(this.pinValues.length).fill("");
       this.rejectionComment = "";
       this.actionError = null;
       this.signatureError = null;
       this.selectedSignatureId = null;
+      
+      this.digigoStatusMessage = "";
+      this.digigoStatusType = "";
+      this.digigoInputEmail = "";
+      
       this.isSubmitting = false;
       this.isResendingOtp = false;
+      this.digigoIsLoading = false;
+      this.digigoInitialCheckLoading = false;
     },
 
     async resendOtp() {
@@ -1658,54 +2039,59 @@ export default {
       }
     },
 
-    async submitSignatureWithOtp() {
-  if (!this.selectedSignatureId || !this.isPinComplete) {
-    this.actionError = !this.selectedSignatureId
-      ? "Veuillez sélectionner une signature."
-      : "Code OTP invalide ou incomplet.";
-    return;
-  }
-
-  if (this.isResendingOtp) return;
-
-  const pin = this.finalPin;
-  this.isSubmitting = true;
-  this.actionError = null;
-
-  try {
-   
-    await axios.get(`/protected-resource/Otp/verify/${this.signerId}/otp/${pin}`);
-
-    
-    const signApiUrl = `/protected-resource/Transaction/sign/${this.signerId}/uuid/${this.transactionUuid}/signature/${this.selectedSignatureId}`;
-    await axios.post(signApiUrl);
-
-    this.$router.push('/terminate');
-    
-  } catch (err) {
-    this.isSubmitting = false;
-    if (err.config?.url?.includes("/protected-resource/Otp/verify")) {
-      this.actionError = `Échec Vérification OTP: ${
-        err.response?.data?.message ||
-        err.response?.statusText ||
-        err.message ||
-        "Code invalide ou expiré."
-      }`;
-      this.pinValues = Array(this.pinValues.length).fill("");
-      this.$nextTick(() => this.$refs.pinInputs?.[0]?.focus());
-    } else if (err.config?.url?.includes("/protected-resource/Transaction/sign")) {
-      this.actionError = `Échec de la Signature: ${
-        err.response?.data?.message ||
-        err.message ||
-        "Erreur inconnue lors de la finalisation."
-      }`;
-    } else {
-      this.actionError = `Une erreur s'est produite: ${
-        err.response?.data?.message || err.message || "Erreur inconnue"
-      }`;
+  async submitSignatureWithOtp() {
+    if (!this.selectedSignatureId || !this.isPinComplete) {
+      this.actionError = !this.selectedSignatureId
+        ? "Veuillez sélectionner une signature."
+        : "Code OTP invalide ou incomplet.";
+      return;
     }
-  }
-},
+
+    if (this.isResendingOtp) return;
+
+    const pin = this.finalPin;
+    this.isSubmitting = true;
+    this.actionError = null;
+
+    try {
+      await axios.get(`/protected-resource/Otp/verify/${this.signerId}/otp/${pin}`);
+
+      const signApiUrl = `/protected-resource/Transaction/sign/${this.signerId}/uuid/${this.transactionUuid}/signature/${this.selectedSignatureId}`;
+      const signResponse = await axios.post(signApiUrl);
+
+      if (signResponse.data === null || signResponse.data === '') {
+          this.$router.push('/Success');
+      } else if (typeof signResponse.data === 'string' && signResponse.data.startsWith('http')) {
+          window.location.href = signResponse.data; 
+      } else {
+          this.actionError = "Réponse de signature inattendue.";
+          this.isSubmitting = false;
+      }
+      
+    } catch (err) {
+      this.isSubmitting = false;
+      if (err.config?.url?.includes("/protected-resource/Otp/verify")) {
+        this.actionError = `Échec Vérification OTP: ${
+          err.response?.data?.message ||
+          err.response?.statusText ||
+          err.message ||
+          "Code invalide ou expiré."
+        }`;
+        this.pinValues = Array(this.pinValues.length).fill("");
+        this.$nextTick(() => this.$refs.pinInputs?.[0]?.focus());
+      } else if (err.config?.url?.includes("/protected-resource/Transaction/sign")) {
+        this.actionError = `Échec de la Signature: ${
+          err.response?.data?.message ||
+          err.message ||
+          "Erreur inconnue lors de la finalisation."
+        }`;
+      } else {
+        this.actionError = `Une erreur s'est produite: ${
+          err.response?.data?.message || err.message || "Erreur inconnue"
+        }`;
+      }
+    }
+  },
 
 
     async submitRejection() {
@@ -1777,5 +2163,11 @@ canvas[ref="signaturePadCanvasModal"] {
   height: auto;
   display: block;
   margin: 0 auto;
+}
+.form-input {
+  @apply block w-full py-2 px-3 border border-gray-300 rounded-md text-sm shadow-sm placeholder-gray-400;
+  @apply focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-[#3498DB] focus:border-[#3498DB];
+  @apply transition duration-150 ease-in-out;
+  @apply disabled:bg-gray-100 disabled:text-gray-500 disabled:cursor-not-allowed;
 }
 </style>
