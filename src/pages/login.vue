@@ -4,15 +4,15 @@
 
       <div>
          <router-link to="/" class="flex justify-center">
-            <span class="text-4xl sm:text-5xl font-bold text-[#3498DB]">
-                Neo<span class="text-[#2ECC71]">Sign</span>
+            <span class="text-4xl sm:text-5xl font-bold text-[#0a2a6b]">
+               UtopiaHire
             </span>
          </router-link>
       </div>
 
       <div class="text-center">
         <h2 class="mt-6 text-2xl sm:text-3xl font-extrabold text-gray-900">
-          Connectez-vous à votre compte
+          Sign in to your account
         </h2>
       </div>
 
@@ -23,7 +23,7 @@
       <form class="mt-8 space-y-6" @submit.prevent="login" novalidate>
         <div class="rounded-md shadow-sm -space-y-px">
           <div>
-            <label for="email-address" class="sr-only">Adresse e-mail</label>
+            <label for="email-address" class="sr-only">Email address</label>
             <input
               id="email-address"
               name="email"
@@ -32,12 +32,12 @@
               required
               v-model="form.email"
               class="appearance-none relative block w-full px-4 py-3 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-t-md focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-[#3498DB] focus:border-[#3498DB] focus:z-10 sm:text-sm"
-              placeholder="Adresse e-mail"
-              aria-label="Adresse e-mail"
+              placeholder="Email address"
+              aria-label="Email address"
             />
           </div>
           <div class="relative">
-            <label for="password" class="sr-only">Mot de passe</label>
+            <label for="password" class="sr-only">Password</label>
             <input
               id="password"
               name="password"
@@ -46,14 +46,14 @@
               required
               v-model="form.password"
               class="appearance-none relative block w-full px-4 py-3 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-b-md focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-[#3498DB] focus:border-[#3498DB] focus:z-10 sm:text-sm pr-10"
-              placeholder="Mot de passe"
-              aria-label="Mot de passe"
+              placeholder="Password"
+              aria-label="Password"
             />
             <button
               type="button"
               @click="togglePasswordVisibility"
               class="absolute inset-y-0 right-0 pr-3 flex items-center text-sm leading-5 text-gray-500 hover:text-gray-700 focus:outline-none z-20"
-              aria-label="Afficher/Masquer le mot de passe"
+              aria-label="Show/Hide password"
             >
               <svg v-if="!showPassword" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -69,30 +69,30 @@
         <div class="flex items-center justify-end">
           <div class="text-sm">
             <router-link to="/forgot-password" class="font-medium text-[#3498DB] hover:text-[#2980B9] hover:underline">
-              Mot de passe oublié ?
+              Forgot password?
             </router-link>
           </div>
         </div>
 
         <div>
-          <button type="submit" class="group relative w-full flex justify-center py-3 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-[#3498DB] hover:bg-[#2980B9] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#3498DB] transition duration-150 ease-in-out disabled:opacity-60" :disabled="isLoading || !form.email || !form.password">
+          <button type="submit" class="group relative w-full flex justify-center py-3 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-[#0a2a6b] hover:bg-[#2980B9] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#3498DB] transition duration-150 ease-in-out disabled:opacity-60" :disabled="isLoading || !form.email || !form.password">
             <span class="absolute left-0 inset-y-0 flex items-center pl-3" v-if="isLoading">
               <svg class="h-5 w-5 text-blue-200 animate-spin" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                 <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
               </svg>
             </span>
-            <span v-if="isLoading">Connexion en cours...</span>
-            <span v-else>Se connecter</span>
+            <span v-if="isLoading">Signing in...</span>
+            <span v-else>Sign In</span>
           </button>
         </div>
       </form>
 
       <div class="text-sm text-center pt-4 border-t border-gray-200">
          <p class="text-gray-600">
-            Pas encore de compte ?
+            Don't have an account yet?
             <router-link to="/signup" class="font-medium text-[#3498DB] hover:text-[#2980B9] hover:underline">
-               Inscrivez-vous
+               Sign up
             </router-link>
          </p>
       </div>
@@ -126,7 +126,7 @@ export default {
       this.error = null;
 
       if (!this.form.email || !this.form.password) {
-        this.error = "Veuillez remplir l'e-mail et le mot de passe.";
+        this.error = "Please enter email and password.";
         this.isLoading = false;
         return;
       }
@@ -137,37 +137,31 @@ export default {
           password: this.form.password,
         });
 
-
         if (response.status === 200 && response.data && response.data.token) {
           const token = response.data.token;
           localStorage.setItem("authToken", token);
           axios.defaults.headers.common['Authorization'] = `Bearer ${token}`;
-
-
           this.$router.push("/home");
-
-
         } else {
-           this.error = "Échec de la connexion. Réponse invalide du serveur.";
+          this.error = "Login failed. Invalid server response.";
         }
       } catch (err) {
-         this.error = "Une erreur s'est produite.";
+         this.error = "An error occurred.";
 
          if (err.response) {
-             if (err.response.status === 401 || err.response.status === 400 ) {
-                  this.error = "Adresse e-mail ou mot de passe incorrect.";
+             if (err.response.status === 401 || err.response.status === 400) {
+                  this.error = "Incorrect email or password.";
              } else if (err.response.data && err.response.data.message) {
-                 this.error = `${err.response.data.message} (Erreur ${err.response.status})`;
+                 this.error = `${err.response.data.message} (Error ${err.response.status})`;
              } else if (err.response.data && typeof err.response.data === 'string') {
-                 this.error = `${err.response.data} (Erreur ${err.response.status})`;
-             }
-              else {
-                 this.error = `Erreur serveur (${err.response.status}). Veuillez réessayer plus tard.`;
+                 this.error = `${err.response.data} (Error ${err.response.status})`;
+             } else {
+                 this.error = `Server error (${err.response.status}). Please try again later.`;
              }
          } else if (err.request) {
-             this.error = "Impossible de contacter le serveur. Vérifiez votre connexion réseau.";
+             this.error = "Unable to reach the server. Check your network connection.";
          } else {
-              this.error = "Erreur lors de la préparation de la requête.";
+             this.error = "Error preparing the request.";
          }
       } finally {
         this.isLoading = false;

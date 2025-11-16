@@ -7,7 +7,7 @@
     >
       <div class="text-center">
         <h2 class="text-2xl sm:text-3xl font-bold text-gray-800">
-          Changer votre mot de passe
+          Change Your Password
         </h2>
       </div>
 
@@ -28,7 +28,7 @@
           <label
             for="current-password"
             class="block text-sm font-medium text-gray-700 mb-1"
-            >Mot de passe actuel</label
+            >Current Password</label
           >
           <div class="relative">
             <input
@@ -44,7 +44,7 @@
               type="button"
               @click="togglePasswordVisibility('current')"
               class="absolute inset-y-0 right-0 pr-3 flex items-center text-sm leading-5 text-gray-500 hover:text-gray-700 focus:outline-none z-20"
-              aria-label="Afficher/Masquer le mot de passe actuel"
+              aria-label="Show/Hide Current Password"
             >
               <svg v-if="!showCurrentPassword" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -60,7 +60,7 @@
               to="/forgot-password"
               class="text-xs font-medium text-[#3498DB] hover:text-[#2980B9] hover:underline"
             >
-              Mot de passe oublié ?
+              Forgot Password?
             </router-link>
           </div>
         </div>
@@ -72,7 +72,7 @@
             <label
               for="new-password"
               class="block text-sm font-medium text-gray-700"
-              >Nouveau mot de passe</label
+              >New Password</label
             >
             <div class="relative">
               <input
@@ -89,7 +89,7 @@
                 type="button"
                 @click="togglePasswordVisibility('new')"
                 class="absolute inset-y-0 right-0 pr-3 flex items-center text-sm leading-5 text-gray-500 hover:text-gray-700 focus:outline-none z-20"
-                aria-label="Afficher/Masquer le nouveau mot de passe"
+                aria-label="Show/Hide New Password"
               >
                 <svg v-if="!showNewPassword" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -113,7 +113,7 @@
                 ></div>
               </div>
               <div class="mt-2 flex justify-between items-center">
-                <span class="text-xs text-gray-500">Force:</span>
+                <span class="text-xs text-gray-500">Strength:</span>
                 <span
                   :class="['text-xs font-semibold', strengthLevelText.color]"
                   >{{ strengthLevelText.text }}</span
@@ -123,7 +123,7 @@
 
             <div v-if="password.length > 0">
               <h4 class="mt-2 mb-1 text-xs font-semibold text-gray-700">
-                Le mot de passe doit contenir:
+                The password must contain:
               </h4>
               <ul class="space-y-0.5 text-xs text-gray-500">
                 <li
@@ -172,7 +172,7 @@
             <label
               for="confirm-password"
               class="block text-sm font-medium text-gray-700"
-              >Confirmer le mot de passe</label
+              >Confirm Password</label
             >
             <div class="relative">
               <input
@@ -189,7 +189,7 @@
                 type="button"
                 @click="togglePasswordVisibility('confirm')"
                 class="absolute inset-y-0 right-0 pr-3 flex items-center text-sm leading-5 text-gray-500 hover:text-gray-700 focus:outline-none z-20"
-                aria-label="Afficher/Masquer la confirmation du mot de passe"
+                aria-label="Show/Hide Password Confirmation"
               >
                 <svg v-if="!showConfirmNewPassword" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -242,15 +242,14 @@
                 ></path>
               </svg>
             </span>
-            <span v-if="isLoading">Modification en cours...</span>
-            <span v-else>Modifier le mot de passe</span>
+            <span v-if="isLoading">Modifying...</span>
+            <span v-else>Change Password</span>
           </button>
         </div>
       </form>
     </div>
   </div>
 </template>
-
 <script>
 import instance from "../util/axios";
 
@@ -277,23 +276,23 @@ export default {
         specialCharacters: false,
       },
       criteriaText: {
-        minLength: "Minimum 8 caractères.",
-        lowercase: "Contient des minuscules (a-z).",
-        uppercase: "Contient des majuscules (A-Z).",
-        numbers: "Contient des chiffres (0-9).",
-        specialCharacters: "Contient des symboles (!@#...).",
+        minLength: "Minimum 8 characters.",
+        lowercase: "Contains lowercase letters (a-z).",
+        uppercase: "Contains uppercase letters (A-Z).",
+        numbers: "Contains numbers (0-9).",
+        specialCharacters: "Contains symbols (!@#...).",
       },
     };
   },
   computed: {
     strengthLevelText() {
       const levels = [
-        { text: "Vide", color: "text-gray-500" },
-        { text: "Très Faible", color: "text-red-500" },
-        { text: "Faible", color: "text-orange-500" },
-        { text: "Moyen", color: "text-yellow-500" },
-        { text: "Fort", color: "text-blue-500" },
-        { text: "Très Fort", color: "text-green-600" },
+        { text: "Empty", color: "text-gray-500" },
+        { text: "Very Weak", color: "text-red-500" },
+        { text: "Weak", color: "text-orange-500" },
+        { text: "Medium", color: "text-yellow-500" },
+        { text: "Strong", color: "text-blue-500" },
+        { text: "Very Strong", color: "text-green-600" },
       ];
       const levelIndex = Math.max(
         0,
@@ -390,7 +389,7 @@ export default {
     },
     validatePassword() {
       if (this.confirmPassword && this.password !== this.confirmPassword) {
-        this.errorMessage = "Les mots de passe ne correspondent pas.";
+        this.errorMessage = "Passwords do not match.";
       } else {
         this.errorMessage = "";
       }
@@ -400,13 +399,13 @@ export default {
       this.isLoading = true;
 
       if (!this.currentPassword) {
-        this.statusMessage = "Veuillez entrer votre mot de passe actuel.";
+        this.statusMessage = "Please enter your current password.";
         this.statusType = "error";
         this.isLoading = false;
         return;
       }
       if (!this.password || !this.confirmPassword) {
-        this.statusMessage = "Veuillez entrer et confirmer le nouveau mot de passe.";
+        this.statusMessage = "Please enter and confirm the new password.";
         this.statusType = "error";
         this.isLoading = false;
         return;
@@ -419,7 +418,7 @@ export default {
         return;
       }
       if (!this.isPasswordStrongEnough) {
-        this.statusMessage = "Le nouveau mot de passe n'est pas assez fort. Veuillez respecter tous les critères.";
+        this.statusMessage = "The new password is not strong enough. Please meet all the criteria.";
         this.statusType = "error";
         this.isLoading = false;
         return;
@@ -440,30 +439,30 @@ export default {
 
 
         if (response.status === 200 || response.status === 204) {
-          this.statusMessage = "Votre mot de passe a été modifié avec succès.";
+          this.statusMessage = "Your password has been changed successfully.";
           this.statusType = "success";
           this.resetForm();
         } else {
-          throw new Error(`Statut inattendu de l'API: ${response.status}`);
+          throw new Error(`Unexpected API status: ${response.status}`);
         }
       } catch (error) {
         this.statusType = "error";
         if (error.response) {
           if (error.response.status === 400) {
-            this.statusMessage = `Échec de la modification: ${
+            this.statusMessage = `Change failed: ${
               error.response.data?.message ||
-              "Mot de passe actuel incorrect ou nouveau mot de passe invalide."
+              "Incorrect current password or invalid new password."
             }`;
           } else if (error.response.status === 401) {
-            this.statusMessage = "Non autorisé. Veuillez vous reconnecter.";
+            this.statusMessage = "Unauthorized. Please log in again.";
           } else {
-            this.statusMessage = `Erreur serveur (${error.response.status}). Impossible de modifier le mot de passe.`;
+            this.statusMessage = `Server error (${error.response.status}). Unable to change password.`;
           }
         } else if (error.request) {
           this.statusMessage =
-            "Erreur réseau. Impossible de contacter le serveur.";
+            "Network error. Unable to contact the server.";
         } else {
-          this.statusMessage = "Une erreur technique est survenue.";
+          this.statusMessage = "A technical error occurred.";
         }
       } finally {
         this.isLoading = false;
@@ -472,11 +471,38 @@ export default {
   },
 };
 </script>
-
 <style scoped>
 .form-input {
-  @apply block w-full py-2.5 sm:py-3 px-4 border border-gray-300 rounded-md text-sm shadow-sm placeholder-gray-400;
-  @apply focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-[#3498DB] focus:border-[#3498DB];
-  @apply transition duration-150 ease-in-out;
+  /* This uses Tailwind CSS classes as comments to explain the styling */
+  /* @apply block w-full py-2.5 sm:py-3 px-4 border border-gray-300 rounded-md text-sm shadow-sm placeholder-gray-400; */
+  /* @apply focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-[#3498DB] focus:border-[#3498DB]; */
+  /* @apply transition duration-150 ease-in-out; */
+
+  display: block;
+  width: 100%;
+  padding-top: 0.625rem; /* py-2.5 */
+  padding-bottom: 0.625rem; /* py-2.5 */
+  padding-left: 1rem; /* px-4 */
+  padding-right: 1rem; /* px-4 */
+  border-width: 1px;
+  border-color: #d1d5db; /* gray-300 */
+  border-radius: 0.375rem; /* rounded-md */
+  font-size: 0.875rem; /* text-sm */
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05); /* shadow-sm */
+  color: #9ca3af; /* placeholder-gray-400 */
+
+  /* Focus Styles */
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  --tw-ring-offset-shadow: var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
+  --tw-ring-shadow: var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);
+  box-shadow: var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000);
+  --tw-ring-color: #3498DB; /* focus:ring-[#3498DB] */
+  border-color: #3498DB; /* focus:border-[#3498DB] */
+
+  /* Transition */
+  transition-property: all;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1); /* ease-in-out */
+  transition-duration: 150ms; /* duration-150 */
 }
 </style>

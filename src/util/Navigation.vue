@@ -1,11 +1,14 @@
 <template>
   <nav class="h-16 border-b border-gray-200 bg-white shadow-sm">
     <div class="mx-auto flex h-full max-w-screen-xl items-center justify-between px-4 md:px-6 lg:px-0">
-      <RouterLink to="/home" class="flex items-center" aria-label="Go to Homepage">
-        <h1 class="text-3xl sm:text-4xl font-bold text-[#3498DB]">
-          Neo<span class="text-[#2ECC71]">Sign</span>
-        </h1>
-      </RouterLink>
+     <RouterLink to="/home" class="flex items-center" aria-label="Go to Homepage">
+  <img 
+    src="https://i.imgur.com/ljCbl1O.png" 
+    alt="Mermaid Logo" 
+    class="h-12 sm:h-16" 
+  />
+</RouterLink>
+
 
       <div class="hidden items-center gap-4 lg:flex">
 
@@ -19,27 +22,26 @@
             id="notification-button"
             aria-haspopup="true"
           >
-             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.967 8.967 0 0 1-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0" />
-             </svg>
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.967 8.967 0 0 1-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0" />
+            </svg>
             <span class="sr-only">Notifications</span>
             <div v-if="notifications.length > 0" class="absolute -end-1 -top-1 inline-flex size-5 items-center justify-center rounded-full border-2 border-white bg-red-500 text-xs font-bold text-white">
               {{ notifications.length }}
             </div>
           </button>
-           <div v-if="isNotificationDropdownOpen" class="absolute right-0 top-full mt-2 w-72 origin-top-right rounded-md bg-white py-1 shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none" role="menu" aria-orientation="vertical" aria-labelledby="notification-button">
-              <p class="px-4 py-2 text-sm font-medium text-gray-900">Notifications</p>
-              <ul role="none">
-                 <li v-if="notifications.length === 0" class="block px-4 py-2 text-sm text-gray-500 text-center" role="none">
-                   Aucune nouvelle notification
-                 </li>
-                 <li v-for="(notification, index) in notifications" :key="index" role="none">
-                    <a href="#" @click.prevent="handleNotificationClick(notification, index)" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" role="menuitem">
-                      {{ notification }}
-                    </a>
-                 </li>
-              </ul>
-           </div>
+          <div v-if="isNotificationDropdownOpen" class="absolute right-0 top-full mt-2 w-72 origin-top-right rounded-md bg-white py-1 shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none" role="menu" aria-orientation="vertical" aria-labelledby="notification-button">
+            <p class="px-4 py-2 text-sm font-medium text-gray-900">Notifications</p>
+            <ul role="none">
+              <li v-if="notifications.length === 0" class="block px-4 py-2 text-sm text-gray-500 text-center" role="none">
+                No new notifications </li>
+              <li v-for="(notification, index) in notifications" :key="index" role="none">
+                <a href="#" @click.prevent="handleNotificationClick(notification, index)" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" role="menuitem">
+                  {{ notification }}
+                </a>
+              </li>
+            </ul>
+          </div>
         </div>
 
         <div ref="profileDropdownContainer" class="relative">
@@ -74,15 +76,19 @@
             </div>
             <ul role="none">
               <li role="none">
-                <RouterLink to="/info" @click="closeProfileDropdown" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" role="menuitem" tabindex="-1">Mon Profil</RouterLink>
+                <RouterLink to="/info" @click="closeProfileDropdown" class="group flex items-center gap-x-2 py-2 px-2.5 text-sm text-gray-700 hover:bg-gray-100" :class="{'router-link-exact-active': $route.path === '/info'}" role="menuitem" tabindex="-1">
+                  <img src="https://i.imgur.com/CYpM8ri.png" class="h-6 w-6 flex-shrink-0 ml-2" alt="Info Icon">
+                  My Information </RouterLink>
               </li>
               <li role="none">
-                <RouterLink to="/signature" @click="closeProfileDropdown" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" role="menuitem" tabindex="-1">Mes Signatures</RouterLink>
+                <RouterLink to="/password" @click="closeProfileDropdown" class="group flex items-center gap-x-2 py-2 px-2.5 text-sm text-gray-700 hover:bg-gray-100" :class="{'router-link-exact-active': $route.path === '/password'}" role="menuitem" tabindex="-1">
+                  <img src="https://i.imgur.com/gFdf3lU.png" class="h-6 w-6 flex-shrink-0 ml-2" alt="Password Icon">
+                  Password </RouterLink>
               </li>
+              
               <li role="none">
-                 <button @click.prevent="logout" class="block w-full px-4 py-2 text-left text-sm text-red-600 hover:bg-gray-100" role="menuitem" tabindex="-1">
-                  Déconnexion
-                 </button>
+                <button @click.prevent="logout" class="block w-full px-4 py-2 text-left text-sm text-red-600 hover:bg-gray-100" role="menuitem" tabindex="-1">
+                  Logout </button>
               </li>
             </ul>
           </div>
@@ -90,7 +96,7 @@
       </div>
 
       <div class="flex items-center lg:hidden">
-         <div ref="mobileNotificationContainer" class="relative">
+        <div ref="mobileNotificationContainer" class="relative">
            <button
              @click="toggleNotificationDropdown"
              type="button"
@@ -98,24 +104,24 @@
              aria-label="View notifications mobile"
              :aria-expanded="isNotificationDropdownOpen"
              aria-haspopup="true"
-            >
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
-                   <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.967 8.967 0 0 1-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0" />
-                </svg>
-                <div v-if="notifications.length > 0" class="absolute -end-1 -top-1 inline-flex size-5 items-center justify-center rounded-full border-2 border-white bg-red-500 text-xs font-bold text-white">
-                 {{ notifications.length }}
-                </div>
-               <div v-if="isNotificationDropdownOpen" class="absolute right-0 top-full mt-2 w-72 origin-top-right rounded-md bg-white py-1 shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none" role="menu" aria-orientation="vertical">
-                 <p class="px-4 py-2 text-sm font-medium text-gray-900">Notifications</p>
-                 <ul role='none'>
-                    <li v-if="notifications.length === 0" class="px-4 py-2 text-center text-sm text-gray-500" role='none'>Aucune notification</li>
-                    <li v-for="(notification, index) in notifications" :key="index" role='none'>
-                        <a href="#" @click.prevent="handleNotificationClick(notification, index)" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" role="menuitem">{{ notification }}</a>
-                    </li>
-                 </ul>
-               </div>
+           >
+             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 0 0 5.454-1.31A8.967 8.967 0 0 1 18 9.75V9A6 6 0 0 0 6 9v.75a8.967 8.967 0 0 1-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 0 1-5.714 0m5.714 0a3 3 0 1 1-5.714 0" />
+             </svg>
+             <div v-if="notifications.length > 0" class="absolute -end-1 -top-1 inline-flex size-5 items-center justify-center rounded-full border-2 border-white bg-red-500 text-xs font-bold text-white">
+              {{ notifications.length }}
+             </div>
+             <div v-if="isNotificationDropdownOpen" class="absolute right-0 top-full mt-2 w-72 origin-top-right rounded-md bg-white py-1 shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none" role="menu" aria-orientation="vertical">
+               <p class="px-4 py-2 text-sm font-medium text-gray-900">Notifications</p>
+               <ul role='none'>
+                 <li v-if="notifications.length === 0" class="px-4 py-2 text-center text-sm text-gray-500" role='none'>No notifications </li>
+                 <li v-for="(notification, index) in notifications" :key="index" role='none'>
+                     <a href="#" @click.prevent="handleNotificationClick(notification, index)" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" role="menuitem">{{ notification }}</a>
+                 </li>
+               </ul>
+             </div>
            </button>
-         </div>
+        </div>
 
         <button
           @click="$emit('toggle-sidebar')"
@@ -132,7 +138,6 @@
     </div>
   </nav>
 </template>
-
 <script setup>
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue';
 import { RouterLink, useRouter } from 'vue-router';

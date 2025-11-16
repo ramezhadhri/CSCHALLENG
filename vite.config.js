@@ -15,12 +15,12 @@ export default defineConfig({
   },
 
  
-  base: '/NeoSign/',
+
 
 
   server: {
    
-    https: true,
+    https: false,
      
   },
 

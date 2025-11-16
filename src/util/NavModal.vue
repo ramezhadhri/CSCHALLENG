@@ -12,84 +12,48 @@
         <div class="flex flex-shrink-0 items-center px-4">
            <RouterLink to="/home" @click="handleLinkClick" class="flex items-center" aria-label="Go to Homepage">
              <h1 class="text-3xl font-bold text-[#3498DB]">
-               Neo<span class="text-[#2ECC71]">Sign</span>
+               <span class="text-4xl sm:text-5xl font-bold text-[#0a2a6b]">
+                 UtopiaHire
+               </span>
              </h1>
            </RouterLink>
         </div>
 
         <div class="mt-5 h-0 flex-1 overflow-y-auto px-2">
           <nav class="flex h-full flex-col">
-             <ul class="flex-1 space-y-1">
-                 <li>
-                   <router-link
-                       to="/demande_signature"
-                       @click="handleLinkClick"
-                       class="group flex items-center gap-x-3.5 rounded-lg px-2.5 py-2 text-sm text-gray-700 hover:bg-gray-100"
-                       active-class="router-link-exact-active"
-                   >
-                     <img src="https://i.imgur.com/NGuz9Wn.png" class="h-7 w-7 mx-2 flex-shrink-0" alt="Demander Signature Icon">
-                     Demander signature
-                   </router-link>
-                 </li>
-
-                 <li class="pt-4 mt-4 border-t border-gray-200">
-                     <p class="px-3 text-xs font-semibold uppercase tracking-wider text-gray-500">
-                         Mon Compte
-                     </p>
-                     <ul class="mt-1 space-y-1">
-                         <li>
+              <ul class="flex-1 space-y-1">
+                
+                <li class="pt-4 mt-4 border-t border-gray-200">
+                    <p class="px-3 text-xs font-semibold uppercase tracking-wider text-gray-500">
+                        My Account </p>
+                    <ul class="mt-1 space-y-1">
+                        <li>
                            <RouterLink to="/info" @click="handleLinkClick" class="group flex items-center gap-x-2 rounded-lg py-2 px-2.5 text-sm text-gray-700 hover:bg-gray-100" active-class="router-link-exact-active">
-                               <img src="https://i.imgur.com/CYpM8ri.png" class="h-6 w-6 flex-shrink-0 ml-[26px]" alt="Info Icon">
-                               Mes Informations
-                           </RouterLink>
-                         </li>
-                          <li>
-                           <router-link to="/password" @click="handleLinkClick" class="group flex items-center gap-x-2 rounded-lg py-2 px-2.5 text-sm text-gray-700 hover:bg-gray-100" active-class="router-link-exact-active">
-                               <img src="https://i.imgur.com/gFdf3lU.png" class="h-6 w-6 flex-shrink-0 ml-[26px]" alt="Password Icon">
-                               Mot de passe
-                           </router-link>
-                          </li>
+                                <img src="https://i.imgur.com/CYpM8ri.png" class="h-6 w-6 flex-shrink-0 ml-[26px]" alt="Info Icon">
+                                My Information </RouterLink>
+                        </li>
                          <li>
-                           <RouterLink to="/signature" @click="handleLinkClick" class="group flex items-center gap-x-2 rounded-lg py-2 px-2.5 text-sm text-gray-700 hover:bg-gray-100" active-class="router-link-exact-active">
-                               <img src="https://i.imgur.com/Ykai7eZ.png" class="h-6 w-6 flex-shrink-0 ml-[26px]" alt="Signature Icon">
-                               Mes Signatures
-                           </RouterLink>
+                           <router-link to="/password" @click="handleLinkClick" class="group flex items-center gap-x-2 rounded-lg py-2 px-2.5 text-sm text-gray-700 hover:bg-gray-100" active-class="router-link-exact-active">
+                                <img src="https://i.imgur.com/gFdf3lU.png" class="h-6 w-6 flex-shrink-0 ml-[26px]" alt="Password Icon">
+                                Password </router-link>
                          </li>
-                          <li>
-                           <router-link to="/certifdigigo" @click="handleLinkClick" class="group flex items-center gap-x-2 rounded-lg py-2 px-2.5 text-sm text-gray-700 hover:bg-gray-100" active-class="router-link-exact-active">
-                               <img src="https://i.imgur.com/doqjy1g.png" class="h-6 w-6 flex-shrink-0 ml-[26px]" alt="Digigo Icon">
-                              Certificat DIGIGO
-                           </router-link>
-                          </li>
-                     </ul>
-                 </li>
+                         
+                    </ul>
+                </li>
 
-                  <li class="pt-4 mt-4 border-t border-gray-200">
-                    <router-link
-                       to="/contactus"
-                        @click="handleLinkClick"
-                        class="group flex items-center gap-x-3.5 rounded-lg px-2.5 py-2 text-sm text-gray-700 hover:bg-gray-100"
-                        active-class="router-link-exact-active"
-                     >
-                       <img src="https://i.imgur.com/Wbc5e8v.png" class="h-7 w-7 mx-2 flex-shrink-0" alt="Contact Icon">
-                       Nous Contacter
-                   </router-link>
-                  </li>
+                <li class="flex-grow"></li>
 
-                 <li class="flex-grow"></li>
-
-                 <li class="pt-4 border-t border-gray-200 -mx-2">
-                    <button
-                      @click="handleLogout"
-                      class="group flex w-full items-center gap-x-3.5 rounded-lg px-4 py-2 text-sm font-medium text-red-600 hover:bg-red-50 hover:text-red-700"
-                    >
-                      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6 mx-2">
-                         <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15m3 0 3-3m0 0-3-3m3 3H9" />
-                      </svg>
-                      Déconnexion
-                    </button>
-                 </li>
-             </ul>
+                <li class="pt-4 border-t border-gray-200 -mx-2">
+                   <button
+                     @click="handleLogout"
+                     class="group flex w-full items-center gap-x-3.5 rounded-lg px-4 py-2 text-sm font-medium text-red-600 hover:bg-red-50 hover:text-red-700"
+                   >
+                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6 mx-2">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15m3 0 3-3m0 0-3-3m3 3H9" />
+                     </svg>
+                     Logout </button>
+                </li>
+              </ul>
           </nav>
         </div>
       </DialogPanel>

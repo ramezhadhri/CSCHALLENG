@@ -1,13 +1,13 @@
 <template>
  <div>
-    <Suivre_document/>
+   <ChargePdfs/>
 </div>
 
     </template>
 <script>
-import Suivre_document from './suivre_document.vue'
+ import ChargePdfs from './chargepdfs.vue'
 export default {
-  components: { Suivre_document },
+   components: { ChargePdfs},
     name:"Homepage"
 }
 </script>

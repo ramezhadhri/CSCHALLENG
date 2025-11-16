@@ -7,17 +7,11 @@
 
     <div class="mt-16 flex flex-1 overflow-hidden">
 
-       <div
-           class="fixed inset-y-0 left-0 z-20 hidden w-64 flex-col border-r border-gray-200 bg-white lg:flex"
-           style="height: calc(100vh - 4rem);"
-           aria-hidden="true"
-       >
-           <Sidebar class="flex-1 overflow-y-auto" />
-      </div>
+      
 
        <NavModal v-if="isNavModalOpen" :is-open="isNavModalOpen" @close="closeNavModal" class="z-50"/>
 
-       <main class="relative z-10 flex-1 overflow-y-auto bg-gray-50 lg:ml-64">
+       <main class="relative z-10 flex-1 overflow-y-auto bg-gray-50 ">
           <div class="">
               <router-view v-slot="{ Component, route }">
                  <component :is="Component" :key="route.fullPath" />
@@ -33,7 +27,7 @@
 import { ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import Navigation from "./Navigation.vue";
-import Sidebar from "./Sidebar.vue";
+
 import NavModal from "./NavModal.vue";
 
 const isNavModalOpen = ref(false);

@@ -1,21 +1,24 @@
 <template>
-  <div class="min-h-screen bg-gray-100 py-12 px-4 sm:px-6 lg:px-8">
-    <div class="max-w-2xl mx-auto bg-white p-8 rounded-xl shadow-lg transition-all duration-300">
+  <div class="min-h-screen bg-gray-100 py-12 px-4 sm:px-6 lg:px-8 flex items-start justify-center">
+    <div class="max-w-4xl mx-auto w-full bg-white rounded-xl shadow-lg transition-all duration-300">
 
-      <div v-if="!transactionId">
-        <h1 class="text-center text-xl font-semibold text-gray-800 mb-4"> Sélectionnez vos documents</h1>
-        <p class="text-center text-gray-500 text-sm mb-6">Cliquez sur la zone ou glissez-déposez vos fichiers PDF.</p>
-        <p v-if="uploadError" class="text-center text-red-600 text-sm mb-4">{{ uploadErrorMessage }}</p>
+      <div v-if="!cvDocumentData && !pdfBase64Content" class="p-8">
+        <h1 class="text-center text-3xl font-extrabold text-gray-900 mb-4">Upload your CV </h1>
+        <p class="text-center text-gray-600 text-lg mb-8">
+          Upload your CV to view it and manage your information.
+        </p>
+        <p v-if="uploadError" class="text-center text-red-600 text-sm mb-4 font-medium">{{ uploadErrorMessage }}</p>
 
         <div
           @click="triggerFileInput"
           @dragover.prevent="handleDragOver"
           @dragleave.prevent="handleDragLeave"
           @drop.prevent="handleDrop"
-          :class="['border-2 border-dashed rounded-lg p-8 text-center cursor-pointer transition-colors duration-200',
-                   isDraggingOver ? 'border-blue-500 bg-blue-50' : 'border-gray-300 hover:border-gray-400 bg-gray-50',
-                   uploadError ? 'border-red-500' : '']"
-          :aria-disabled="isLoading"
+          :class="[
+            'border-2 border-dashed rounded-xl p-10 text-center cursor-pointer transition-colors duration-200',
+            isDraggingOver ? 'border-blue-500 bg-blue-50' : 'border-gray-300 hover:border-gray-400 bg-gray-50',
+            uploadError ? 'border-red-500' : ''
+          ]"
         >
           <input
             ref="fileInput"
@@ -23,333 +26,250 @@
             accept="application/pdf"
             @change="handleFileSelect"
             :disabled="isLoading"
-            multiple
             class="hidden"
           />
-          <div class="flex flex-col items-center justify-center space-y-3">
-            <svg class="w-12 h-12 text-gray-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+          <div class="flex flex-col items-center justify-center space-y-4">
+            <svg class="w-16 h-16 text-gray-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
             </svg>
-            <p class="text-sm font-medium text-gray-700">
-              <span class="text-blue-600">Cliquez pour choisir</span> ou glissez-déposez
+            <p class="text-lg font-semibold text-gray-700">
+              <span class="text-blue-600 hover:text-blue-700">Click to choose</span> or drag and drop
             </p>
-            <p class="text-xs text-gray-500">PDF uniquement (Max 20Mo total)</p>
+            <p class="text-sm text-gray-500">A single PDF file (Max 5MB)</p>
           </div>
         </div>
 
-        <div v-if="selectedFiles.length > 0 && !isLoading" class="mt-6">
-          <h3 class="text-sm font-medium text-gray-700 mb-2">Fichiers sélectionnés :</h3>
-          <ul class="space-y-2 max-h-40 overflow-y-auto pr-2">
-            <li v-for="(file, index) in selectedFiles" :key="index" class="flex justify-between items-center text-sm bg-gray-100 p-2 rounded">
-              <div class="flex-1 truncate mr-2">
-                <span class="text-gray-800" :title="file.name">{{ file.name }}</span>
-                <span class="text-xs text-gray-500 ml-1">({{ formatBytes(file.size) }})</span>
-              </div>
-              <button @click="removeSelectedFile(index)" type="button" class="text-red-500 hover:text-red-700 p-0.5 shrink-0" title="Supprimer">
-                <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                </svg>
-              </button>
-            </li>
-          </ul>
-           <p class="text-xs text-gray-600 mt-2">Taille totale : {{ formatBytes(totalSelectedFilesSize) }}</p>
+        <div v-if="isLoading" class="mt-8 text-center">
+          <div class="flex items-center justify-center text-base text-gray-600 font-medium">
+            <svg class="animate-spin mr-3 h-5 w-5 text-blue-600" xmlns="http://www.w3.org/2000/svg" fill="none"
+              viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path class="opacity-75" fill="currentColor"
+                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
+              </path>
+            </svg>
+            Loading CV...
+          </div>
+        </div>
 
-
-          <div class="mt-6 flex flex-col sm:flex-row justify-end items-center gap-3">
+        <div class="mt-8 text-center" v-if="!isLoading">
             <button
-              @click="clearSelectedFiles"
-              type="button"
-              class="w-full sm:w-auto px-4 py-2 inline-flex items-center justify-center text-sm font-medium rounded-md border border-gray-300 bg-white text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition-all"
+              @click="fetchExistingCv"
               :disabled="isLoading"
+              class="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-all duration-200"
             >
-              Vider la sélection
+              <svg class="-ml-1 mr-2 h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                <path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clip-rule="evenodd" />
+              </svg>
+              View my existing CV
             </button>
-            <button
-              @click="processFiles"
-              type="button"
-              :disabled="isLoading || selectedFiles.length === 0 || totalSelectedFilesSize > MAX_TOTAL_SIZE"
-              class="w-full sm:w-auto px-5 py-2 inline-flex items-center justify-center gap-x-2 text-sm font-semibold rounded-md border border-transparent bg-blue-600 text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              <span v-if="!isLoading">Traiter les fichiers</span>
-              <span v-else class="flex items-center justify-center">
-                <svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
-                Traitement...
-              </span>
-            </button>
-          </div>
         </div>
-        <div v-else-if="isLoading" class="mt-6 text-center">
-          <div class="flex items-center justify-center text-sm text-gray-600">
-            <svg class="animate-spin mr-3 h-5 w-5 text-blue-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
-            Traitement des fichiers en cours...
-          </div>
-        </div>
+
       </div>
 
-      <div v-if="transactionId && !isLoading" class="transition-opacity duration-500">
-        <h1 class="text-center text-xl font-semibold text-green-700 mb-4"> Documents Ajoutée</h1>
-        <div class="p-4 border border-green-200 rounded-lg bg-green-50">
-          <h2 class="font-medium mb-3 text-green-800 text-md">Documents chargés avec succès :</h2>
-          <ul class="space-y-1.5 mb-4 max-h-40 overflow-y-auto pr-2">
-            <li v-for="doc in pdfDocuments" :key="doc.docId || doc.fileName" class="text-sm text-gray-700 flex items-center" :title="doc.fileName">
-              <svg class="inline-block w-5 h-5 mr-2 text-green-600 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
-              <span class="truncate">{{ doc.fileName || `Document ID: ${doc.docId}` }}</span>
-            </li>
-          </ul>
-          <p class="text-xs text-gray-600 font-medium">Prêt à configurer les signataires.</p>
-        </div>
-
-        <div class="mt-6 flex flex-col sm:flex-row justify-between items-center gap-4">
-          <button type="button" class="w-full sm:w-auto px-4 py-2 inline-flex items-center justify-center gap-x-1.5 text-sm font-medium rounded-lg border border-gray-300 bg-white text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-gray-400 focus:ring-offset-2 transition-all" @click="cancelProcess">
-            <svg class="shrink-0 size-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
-            Annuler
-          </button>
-          <button type="button" class="w-full sm:w-auto px-5 py-2 inline-flex items-center justify-center gap-x-1.5 text-sm font-semibold rounded-lg border border-transparent bg-green-600 text-white hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 transition-all" @click="goToConfig">
-            Continuer
-            <svg class="shrink-0 size-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" /></svg>
-          </button>
-        </div>
+      <div v-else class="transition-opacity duration-500 w-full h-full p-6">
+        <CvViewer
+          :pdfBase64="pdfBase64Content"
+          :cvDocumentData="cvDocumentData"
+          @error-occurred="handleViewerError"
+          @document-loaded="handleViewerLoaded"
+          @continue="uploadPdfToServer"
+          @cancel="cancelProcess"
+        />
       </div>
 
     </div>
   </div>
 </template>
+<script>import CvViewer from './CvViewer.vue';
+import axios from '../util/axios'; // Make sure this path is correct
 
-<script>
-import instance from "../util/axios.js";
-import { useRouter } from "vue-router";
-
-const MAX_TOTAL_SIZE = 20 * 1024 * 1024;
+const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5 MB
 
 export default {
-  name: "ChargerPdf",
-  setup() {
-    const router = useRouter();
-    return { router };
-  },
+  name: "ChargerPdf", // LoadPdf
+  components: { CvViewer },
   data() {
     return {
-      selectedFiles: [],
-      pdfDocuments: [],
-      transactionId: "",
+      selectedFile: null,
+      pdfBase64Content: '', // For new uploads
+      cvDocumentData: null, // For existing CV from API
       isLoading: false,
       isDraggingOver: false,
       uploadError: false,
       uploadErrorMessage: "",
-      MAX_TOTAL_SIZE: MAX_TOTAL_SIZE,
+      hasFetchedInitialCv: false, // New flag to track initial fetch
     };
   },
-  computed: {
-    totalSelectedFilesSize() {
-      return this.selectedFiles.reduce((total, file) => total + file.size, 0);
+  mounted() {
+    // Automatically try to fetch an existing CV when the component is mounted
+    if (!this.hasFetchedInitialCv) {
+      this.fetchExistingCv();
+      this.hasFetchedInitialCv = true; // Prevent refetch on subsequent renders
     }
   },
   methods: {
+    // --- File Input and Drag/Drop Handlers ---
     triggerFileInput() {
-      if (!this.isLoading) {
-        this.$refs.fileInput.click();
-      }
+      if (!this.isLoading) this.$refs.fileInput.click();
     },
-
+    handleDragOver(event) {
+      this.isDraggingOver = true;
+    },
+    handleDragLeave(event) {
+      this.isDraggingOver = false;
+    },
     handleFileSelect(event) {
       this.clearError();
-      if (event.target.files) {
-        this.addFiles(event.target.files);
-      }
+      if (event.target.files?.length) this.addFile(event.target.files[0]);
       this.resetFileInput();
     },
-
     handleDrop(event) {
       this.clearError();
       this.isDraggingOver = false;
-      if (event.dataTransfer.files) {
-        this.addFiles(event.dataTransfer.files);
-      }
+      if (event.dataTransfer.files?.length) this.addFile(event.dataTransfer.files[0]);
       this.resetFileInput();
     },
 
-    addFiles(fileList) {
-      this.clearError();
-      const newPdfs = Array.from(fileList).filter(file => file.type === "application/pdf");
-
-      if (Array.from(fileList).length > 0 && newPdfs.length === 0) {
-        this.uploadErrorMessage = "Aucun fichier PDF valide n'a été trouvé parmi les fichiers déposés/sélectionnés.";
+    // --- File Validation and Processing ---
+    addFile(file) {
+      if (file.type !== "application/pdf") {
+        this.uploadErrorMessage = "Only PDF files are accepted.";
+        this.uploadError = true;
+        return;
+      }
+      if (file.size > MAX_FILE_SIZE) {
+        this.uploadErrorMessage = `File size exceeds 5 MB.`;
         this.uploadError = true;
         return;
       }
 
-      let currentTotalSize = this.totalSelectedFilesSize;
-      const filesToAdd = [];
-
-      for (const newFile of newPdfs) {
-        if (!this.selectedFiles.some(existingFile => existingFile.name === newFile.name && existingFile.size === newFile.size)) {
-          if (currentTotalSize + newFile.size <= this.MAX_TOTAL_SIZE) {
-            filesToAdd.push(newFile);
-            currentTotalSize += newFile.size;
-          } else {
-            this.uploadErrorMessage = `La taille totale des fichiers dépasse la limite de ${this.formatBytes(this.MAX_TOTAL_SIZE)}. Veuillez sélectionner des fichiers plus petits ou moins nombreux.`;
-            this.uploadError = true;
-            break;
-          }
-        }
-      }
-      this.selectedFiles.push(...filesToAdd);
-
-      if (this.totalSelectedFilesSize > this.MAX_TOTAL_SIZE && !this.uploadError) {
-         this.uploadErrorMessage = `La taille totale des fichiers (${this.formatBytes(this.totalSelectedFilesSize)}) dépasse la limite de ${this.formatBytes(this.MAX_TOTAL_SIZE)}.`;
-         this.uploadError = true;
-      }
+      this.selectedFile = file;
+      this.pdfBase64Content = ''; // Clear previous content if any
+      this.cvDocumentData = null; // Clear existing CV data
+      this.loadAndDisplayPdf();
     },
 
-    removeSelectedFile(index) {
-      this.selectedFiles.splice(index, 1);
-      if (this.totalSelectedFilesSize <= this.MAX_TOTAL_SIZE && this.uploadError && this.uploadErrorMessage.includes("dépasse la limite")) {
-        this.clearError();
-      }
-      this.resetFileInput();
-    },
-
-    clearSelectedFiles() {
-      this.selectedFiles = [];
-      this.clearError();
-      this.resetFileInput();
-    },
-
-    handleDragOver() {
-      if (!this.isLoading) {
-        this.isDraggingOver = true;
-      }
-    },
-
-    handleDragLeave() {
-      this.isDraggingOver = false;
-    },
-
-    formatBytes(bytes, decimals = 2) {
-      if (!+bytes) return '0 Octets';
-      const k = 1024;
-      const dm = decimals < 0 ? 0 : decimals;
-      const sizes = ['Octets', 'Ko', 'Mo', 'Go', 'To', 'Po', 'Eo', 'Zo', 'Yo'];
-      const i = Math.floor(Math.log(bytes) / Math.log(k));
-      return `${parseFloat((bytes / Math.pow(k, i)).toFixed(dm))} ${sizes[i]}`;
-    },
-
-    async processFiles() {
-      if (this.selectedFiles.length === 0 || this.isLoading) {
-        return;
-      }
-      if (this.totalSelectedFilesSize > this.MAX_TOTAL_SIZE) {
-        this.uploadErrorMessage = `La taille totale des fichiers (${this.formatBytes(this.totalSelectedFilesSize)}) dépasse la limite de ${this.formatBytes(this.MAX_TOTAL_SIZE)}. Veuillez réduire la taille ou le nombre de fichiers.`;
-        this.uploadError = true;
-        return;
-      }
-
-
+    async loadAndDisplayPdf() {
+      if (!this.selectedFile) return;
       this.isLoading = true;
-      this.clearError();
-      this.pdfDocuments = [];
-      this.transactionId = "";
-
-      const fileReadPromises = this.selectedFiles.map(file => new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = e => resolve({
-          fileName: file.name,
-          fileExtension: "pdf",
-          fileBase64: e.target.result.split(",")[1],
-          withQRSecure: false, qrPositionX: 0, qrPositionY: 0, qrPage: 0,
-        });
-        reader.onerror = () => {
-          reject();
-        };
-        reader.readAsDataURL(file);
-      }));
-
-      let pdfsPayload;
       try {
-        pdfsPayload = await Promise.all(fileReadPromises);
-      } catch {
-        this.uploadErrorMessage = "Erreur lors de la lecture d'un ou plusieurs fichiers sélectionnés.";
+        const reader = new FileReader();
+        reader.onload = e => {
+          this.pdfBase64Content = e.target.result.split(",")[1];
+          this.isLoading = false;
+        };
+        reader.readAsDataURL(this.selectedFile);
+      } catch (error) {
+        this.uploadErrorMessage = "Error while loading the file.";
         this.uploadError = true;
         this.isLoading = false;
+      }
+    },
+
+    // --- CV Viewer Events ---
+    handleViewerError({ context, message }) {
+      this.uploadErrorMessage = `PDF Viewer Error (${context}): ${message}`;
+      this.uploadError = true;
+    },
+    handleViewerLoaded({ success, pageCount }) {
+      if (success) console.log(`PDF loaded (${pageCount} pages).`);
+    },
+    cancelProcess() {
+      this.pdfBase64Content = '';
+      this.selectedFile = null;
+      this.cvDocumentData = null; // Clear fetched data
+      this.clearError();
+      // After canceling, try to re-fetch existing CV in case user clicked "Cancel" on a newly uploaded CV
+      // or to ensure the display returns to the correct state.
+      this.fetchExistingCv();
+    },
+
+    // --- Utility Methods ---
+    clearError() {
+      this.uploadError = false;
+      this.uploadErrorMessage = "";
+    },
+    resetFileInput() {
+      if (this.$refs.fileInput) this.$refs.fileInput.value = null;
+    },
+
+    // --- API Interactions ---
+
+    // ✅ MAIN FUNCTION: Upload PDF to the backend when user clicks "Continue"
+    async uploadPdfToServer() {
+      if (!this.pdfBase64Content || !this.selectedFile) {
+        alert("No file to send.");
         return;
       }
 
-      try {
-        const response = await instance.post("/protected-resource/Transaction/pdfs", pdfsPayload);
-
-        this.pdfDocuments = response.data.documents.map((doc, index) => ({
-          ...doc,
-          fileName: pdfsPayload[index]?.fileName || `Document ${index + 1}`,
-        }));
-        this.transactionId = response.data.transId;
-
-      } catch (error) {
-        const backendError = error.response?.data?.message || error.response?.data?.details || error.message;
-        let displayError = 'Une erreur inconnue est survenue lors du traitement.';
-        if (typeof backendError === 'string') {
-            displayError = backendError;
-        } else if (typeof backendError === 'object' && backendError !== null) {
-            if (backendError.title) displayError = backendError.title;
-            else if (backendError.message) displayError = backendError.message;
+      const payload = [
+        {
+          fileName: this.selectedFile.name,
+          fileBase64: this.pdfBase64Content
         }
-        this.uploadErrorMessage = `Erreur serveur: ${displayError}`;
+      ];
+
+      try {
+        this.isLoading = true;
+        // axios instance already handles Authorization header via interceptor
+        const response = await axios.post(
+          "https://localhost:7059/protected-resource/Transaction/pdfs",
+          payload,
+        );
+        console.log("✅ File successfully sent:", response.data);
+
+        // After successful upload, reload the CV data from the server
+        // This ensures the displayed CV is the officially saved one,
+        // and updates any metadata displayed in CvViewer
+        this.fetchExistingCv();
+        this.clearError(); // Clear any previous upload errors
+      } catch (error) {
+        console.error("❌ Error during send:", error);
+        this.uploadErrorMessage = `CV upload failed: ${error.response?.data?.message || error.message}`;
         this.uploadError = true;
-        this.pdfDocuments = [];
-        this.transactionId = "";
       } finally {
         this.isLoading = false;
       }
     },
 
-    goToConfig() {
-      if (this.transactionId && this.pdfDocuments.length > 0) {
-        this.router.push(`/config/${this.transactionId}`);
-      } else {
-        this.uploadErrorMessage = "Données de transaction non disponibles. Veuillez réessayer.";
-        this.uploadError = true;
-        this.transactionId = "";
-        this.pdfDocuments = [];
-      }
-    },
-
-    cancelProcess() {
-      this.pdfDocuments = [];
-      this.transactionId = "";
-      this.selectedFiles = [];
+    // New Function: Fetch existing CV from the backend
+    async fetchExistingCv() {
       this.clearError();
-      this.isLoading = false;
-      this.resetFileInput();
-      this.$router.push("/home");
-    },
+      this.pdfBase64Content = ''; // Clear any currently uploaded file or previous content
+      this.selectedFile = null; // Clear selected file
 
-    clearError() {
-      this.uploadError = false;
-      this.uploadErrorMessage = "";
-    },
+      try {
+        this.isLoading = true;
+        // axios instance already handles Authorization header via interceptor
+        const response = await axios.get("https://localhost:7059/protected-resource/Transaction/GetCV");
 
-    resetFileInput() {
-      const input = this.$refs.fileInput;
-      if (input) {
-        input.value = null;
+        if (response.data && response.data.document && response.data.document.base64Data) {
+          this.cvDocumentData = response.data; // Store the full response
+          this.pdfBase64Content = response.data.document.base64Data; // Set the base64 for viewer
+        } else {
+          // If no CV found, ensure both are null to trigger upload component
+          this.cvDocumentData = null;
+          this.pdfBase64Content = '';
+          this.uploadErrorMessage = "No existing CV found.";
+          // Do NOT set uploadError = true here, as it's not an error but a state
+          // this.uploadError = true;
+        }
+      } catch (error) {
+        console.error("❌ Error while fetching existing CV:", error);
+        // Treat 404 as "no CV found" rather than a hard error for display purposes
+        if (error.response && error.response.status === 404) {
+          this.cvDocumentData = null;
+          this.pdfBase64Content = '';
+          this.uploadErrorMessage = "No existing CV found.";
+        } else {
+          this.uploadErrorMessage = `Failed to fetch CV: ${error.response?.data?.message || error.message}`;
+          this.uploadError = true;
+        }
+      } finally {
+        this.isLoading = false;
       }
     }
   },
-};
-</script>
-
-<style scoped>
-.max-h-40::-webkit-scrollbar {
-  width: 6px;
-}
-.max-h-40::-webkit-scrollbar-track {
-  background: #f1f1f1;
-  border-radius: 3px;
-}
-.max-h-40::-webkit-scrollbar-thumb {
-  background: #cccccc;
-  border-radius: 3px;
-}
-.max-h-40::-webkit-scrollbar-thumb:hover {
-  background: #aaaaaa;
-}
-</style>
+};</script>
